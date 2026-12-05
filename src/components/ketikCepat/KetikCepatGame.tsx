@@ -29,7 +29,7 @@ export function KetikCepatGame() {
       initialIdentity.current.name.trim().length > 0 &&
       initialIdentity.current.className.trim().length > 0
   );
-  const [isEntryModalOpen, setIsEntryModalOpen] = useState(false);
+  const [isEntryModalOpen, setIsEntryModalOpen] = useState(true);
 
   const [mode, setMode] = useState<WordMode>('id-common');
   const [duration, setDuration] = useState<DurationOption>(60);

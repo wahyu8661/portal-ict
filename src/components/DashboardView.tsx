@@ -19,6 +19,7 @@ import {
   type ItSkillItem,
   type KaryaItem,
   KELAS_LIST,
+  type KetikCepatSheetItem,
   type Mapel,
   type MateriItem,
   type NilaiItem,
@@ -55,10 +56,26 @@ const TABLE_LABELS: Record<TableName, string> = {
   nilai: 'Nilai Siswa',
   karya: 'Karya Siswa',
   info: 'Info & Update',
+  ketik_cepat_scores: 'Ketik Cepat',
 };
 
-const ALL_TABLES: TableName[] = ['materi', 'it_skills', 'tugas', 'nilai', 'karya', 'info'];
-const SHEET_TABLES: SheetTableName[] = ['materi', 'tugas', 'nilai', 'karya', 'info'];
+const ALL_TABLES: TableName[] = [
+  'materi',
+  'it_skills',
+  'tugas',
+  'nilai',
+  'karya',
+  'info',
+  'ketik_cepat_scores',
+];
+const SHEET_TABLES: SheetTableName[] = [
+  'materi',
+  'tugas',
+  'nilai',
+  'karya',
+  'info',
+  'ketik_cepat_scores',
+];
 
 const KARYA_CATEGORIES = [
   'Website',
@@ -142,6 +159,15 @@ function createEmptyForm(table: TableName): Record<string, string> {
       Image: '',
     };
   }
+  if (table === 'ketik_cepat_scores') {
+    return {
+      nama: '',
+      kelas: 'Kelas 7',
+      skor: '50',
+      akurasi: '98',
+      mode: 'Indonesia',
+    };
+  }
   return {
     Jenis: 'Pengumuman',
     Judul: '',
@@ -191,6 +217,7 @@ export function DashboardView({
     nilai: true,
     karya: true,
     info: true,
+    ketik_cepat_scores: true,
   });
   const [normalizeOnMigrate, setNormalizeOnMigrate] = useState(true);
   const [replaceOnMigrate, setReplaceOnMigrate] = useState(true);
@@ -259,7 +286,8 @@ export function DashboardView({
       | TugasItem
       | NilaiItem
       | KaryaItem
-      | InfoItem;
+      | InfoItem
+      | KetikCepatSheetItem;
 
     const res =
       editingId !== null
@@ -944,6 +972,69 @@ export function DashboardView({
                   </>
                 )}
 
+                {activeTable === 'ketik_cepat_scores' && (
+                  <>
+                    <label htmlFor="kc-d-nama">Nama Peserta</label>
+                    <input
+                      id="kc-d-nama"
+                      type="text"
+                      required
+                      placeholder="contoh: Andi Pratama"
+                      value={formState.nama}
+                      onChange={(e) => updateField('nama', e.target.value)}
+                    />
+                    <div className="dash-row-2">
+                      <div>
+                        <label htmlFor="kc-d-kelas">Kelas</label>
+                        <input
+                          id="kc-d-kelas"
+                          type="text"
+                          required
+                          placeholder="contoh: 7A / Kelas 10"
+                          value={formState.kelas}
+                          onChange={(e) => updateField('kelas', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="kc-d-skor">Skor (WPM)</label>
+                        <input
+                          id="kc-d-skor"
+                          type="number"
+                          min={0}
+                          max={300}
+                          required
+                          value={formState.skor}
+                          onChange={(e) => updateField('skor', e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <div className="dash-row-2">
+                      <div>
+                        <label htmlFor="kc-d-acc">Akurasi (%)</label>
+                        <input
+                          id="kc-d-acc"
+                          type="number"
+                          min={0}
+                          max={100}
+                          step="0.1"
+                          value={formState.akurasi}
+                          onChange={(e) => updateField('akurasi', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="kc-d-mode">Mode</label>
+                        <input
+                          id="kc-d-mode"
+                          type="text"
+                          placeholder="Indonesia / English / Kode"
+                          value={formState.mode}
+                          onChange={(e) => updateField('mode', e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
                 <button
                   type="submit"
                   className="btn-block dash-submit-btn"
@@ -972,7 +1063,9 @@ export function DashboardView({
                       onChange={(e) => setSearchTerm(e.target.value)}
                     />
                   </div>
-                  {activeTable !== 'info' && activeTable !== 'it_skills' && (
+                  {activeTable !== 'info' &&
+                    activeTable !== 'it_skills' &&
+                    activeTable !== 'ketik_cepat_scores' && (
                     <>
                       <select
                         aria-label="Filter Mapel"
@@ -1074,6 +1167,14 @@ export function DashboardView({
                               <th>Jenis</th>
                               <th>Judul &amp; Deskripsi</th>
                               <th>Info Tambahan</th>
+                              <th>Aksi</th>
+                            </>
+                          )}
+                          {activeTable === 'ketik_cepat_scores' && (
+                            <>
+                              <th>Nama Peserta</th>
+                              <th>Kelas &amp; Mode</th>
+                              <th>Skor WPM</th>
                               <th>Aksi</th>
                             </>
                           )}
@@ -1179,6 +1280,26 @@ export function DashboardView({
                                   <td>{String(row['Info Tambahan'] || '—')}</td>
                                 </>
                               )}
+                              {activeTable === 'ketik_cepat_scores' && (
+                                <>
+                                  <td>
+                                    <strong>{String(row.nama || '')}</strong>
+                                    {row.waktu ? (
+                                      <div className="dash-cell-sub">{String(row.waktu)}</div>
+                                    ) : null}
+                                  </td>
+                                  <td>
+                                    <span className="dash-mono-tag">{String(row.kelas || '-')}</span>{' '}
+                                    <span className="dash-cell-sub">{String(row.mode || '')}</span>
+                                  </td>
+                                  <td>
+                                    <strong className="dash-score-hi">{String(row.skor || 0)} WPM</strong>
+                                    <div className="dash-cell-sub">
+                                      Akurasi {String(row.akurasi || '100')}%
+                                    </div>
+                                  </td>
+                                </>
+                              )}
                               <td className="dash-actions-cell">
                                 {confirmDeleteId === id ? (
                                   <div className="dash-confirm-inline">
@@ -1237,9 +1358,9 @@ export function DashboardView({
                   <span className="eyebrow">Langkah 1 · Audit Data Sumber</span>
                   <h2>Hasil Analisis Database Google Sheets</h2>
                   <p className="dash-step-desc">
-                    Total terdeteksi <strong>{totalSheetRows} baris data</strong> di 5 tab
-                    spreadsheet sumber yang siap dipetakan ke tabel relasional PostgreSQL di
-                    Supabase.
+                    Total terdeteksi <strong>{totalSheetRows} baris data</strong> di{' '}
+                    {SHEET_TABLES.length} tab spreadsheet sumber yang siap dipetakan ke tabel
+                    relasional PostgreSQL di Supabase.
                   </p>
                 </div>
                 <button
@@ -1344,7 +1465,7 @@ export function DashboardView({
               <div className="dash-step-head">
                 <div>
                   <span className="eyebrow">Langkah 2 · Skema Database Supabase</span>
-                  <h2>Siapkan 6 Tabel &amp; Cek Koneksi Supabase</h2>
+                  <h2>Siapkan {ALL_TABLES.length} Tabel &amp; Cek Koneksi Supabase</h2>
                   <p className="dash-step-desc">
                     Key yang dilampirkan adalah <em>publishable key</em> sehingga pembuatan tabel
                     (DDL) perlu dijalankan sekali di <strong>Supabase Dashboard → SQL Editor</strong>.

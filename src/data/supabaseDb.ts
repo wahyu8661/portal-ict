@@ -5,6 +5,7 @@ import {
   type InfoItem,
   type ItSkillItem,
   type KaryaItem,
+  type KetikCepatSheetItem,
   type MateriItem,
   type NilaiItem,
   normalizeKelas,
@@ -12,8 +13,15 @@ import {
   type TugasItem,
 } from './sheets';
 
-export type SheetTableName = 'materi' | 'tugas' | 'nilai' | 'karya' | 'info';
+export type SheetTableName =
+  | 'materi'
+  | 'tugas'
+  | 'nilai'
+  | 'karya'
+  | 'info'
+  | 'ketik_cepat_scores';
 export type TableName = SheetTableName | 'it_skills';
+export type CoreTableName = Exclude<TableName, 'ketik_cepat_scores'>;
 export type DataSourceMode = 'supabase' | 'sheets' | 'empty';
 
 export interface TableStatus {
@@ -40,7 +48,7 @@ export interface PortalLoadResult {
   nilai: NilaiItem[];
   karya: KaryaItem[];
   info: InfoItem[];
-  sources: Record<TableName, DataSourceMode>;
+  sources: Record<CoreTableName, DataSourceMode>;
 }
 
 export const SUPABASE_SCHEMA_SQL = `-- ============================================================================
@@ -394,6 +402,60 @@ function mapInfoToDb(item: InfoItem) {
   };
 }
 
+function mapDbToKetikCepat(r: Record<string, unknown>): KetikCepatSheetItem & { id: number } {
+  return {
+    id: Number(r.id),
+    nama: String(r.participant_name ?? ''),
+    kelas: normalizeKelas(String(r.class_name ?? '')),
+    skor: String(r.wpm ?? 0),
+    akurasi: String(r.accuracy ?? 100),
+    mode: String(r.mode_label ?? 'Indonesia'),
+    durasi: String(r.duration ?? 60),
+    waktu: String(r.timestamp_label ?? ''),
+  };
+}
+
+function mapKetikCepatToDb(item: KetikCepatSheetItem, normalize = true) {
+  const rawName = (item.nama || item.Nama || 'Peserta').trim();
+  const rawClass = (item.kelas || item.Kelas || '-').trim();
+  const rawWpm = (item.skor || item.Skor || item.wpm || item.WPM || '0').toString();
+  const wpm = Math.max(0, parseInt(rawWpm.replace(/[^\d-]/g, ''), 10) || 0);
+  const acc = Math.min(
+    100,
+    Math.max(0, parseFloat(String(item.akurasi || '100').replace('%', '')) || 100)
+  );
+  const duration = parseInt(String(item.durasi || '60').replace(/[^\d]/g, ''), 10) || 60;
+  const nowStr =
+    (item.waktu || '').trim() ||
+    new Date().toLocaleString('id-ID', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+  return {
+    client_id: `dash-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    timestamp_label: nowStr,
+    participant_name: rawName,
+    class_name: normalize ? normalizeKelas(rawClass) : rawClass,
+    mode: 'id-common',
+    mode_label: (item.mode || 'Indonesia').trim(),
+    duration,
+    wpm,
+    raw_wpm: wpm,
+    cpm: wpm * 5,
+    accuracy: Number(acc.toFixed(1)),
+    correct_chars: 0,
+    incorrect_chars: 0,
+    correct_words: 0,
+    incorrect_words: 0,
+    peak_wpm: wpm,
+    created_at_ms: Date.now(),
+  };
+}
+
 // ---------- Fetch & Dual-Source Loader ----------
 
 async function fetchSupabaseTable<T>(
@@ -403,7 +465,9 @@ async function fetchSupabaseTable<T>(
   const query =
     table === 'materi' || table === 'it_skills'
       ? supabase.from(table).select('*').order('urutan', { ascending: true }).order('id', { ascending: true })
-      : supabase.from(table).select('*').order('id', { ascending: true });
+      : table === 'ketik_cepat_scores'
+        ? supabase.from(table).select('*').order('wpm', { ascending: false }).order('id', { ascending: false })
+        : supabase.from(table).select('*').order('id', { ascending: true });
 
   const { data, error } = await query;
   if (error) {
@@ -531,7 +595,15 @@ export async function loadPortalData(): Promise<PortalLoadResult> {
 // ---------- Check Supabase Table Availability ----------
 
 export async function checkSupabaseTables(): Promise<TableStatus[]> {
-  const tables: TableName[] = ['materi', 'it_skills', 'tugas', 'nilai', 'karya', 'info'];
+  const tables: TableName[] = [
+    'materi',
+    'it_skills',
+    'tugas',
+    'nilai',
+    'karya',
+    'info',
+    'ketik_cepat_scores',
+  ];
   return Promise.all(
     tables.map(async (table) => {
       const { count, error } = await supabase
@@ -556,11 +628,28 @@ export async function checkSupabaseTables(): Promise<TableStatus[]> {
 
 // ---------- Spreadsheet Analyzer ----------
 
+const SHEET_URL_BY_TABLE: Record<SheetTableName, string> = {
+  materi: SHEET_URLS.materi,
+  tugas: SHEET_URLS.tugas,
+  nilai: SHEET_URLS.nilai,
+  karya: SHEET_URLS.karya,
+  info: SHEET_URLS.info,
+  ketik_cepat_scores: SHEET_URLS.ketikCepat,
+};
+
 export async function analyzeSpreadsheetData(): Promise<SheetTableAnalysis[]> {
-  const tables: SheetTableName[] = ['materi', 'tugas', 'nilai', 'karya', 'info'];
+  const tables: SheetTableName[] = [
+    'materi',
+    'tugas',
+    'nilai',
+    'karya',
+    'info',
+    'ketik_cepat_scores',
+  ];
   return Promise.all(
     tables.map(async (table) => {
-      const rows = (await fetchSheet<Record<string, string>>(SHEET_URLS[table])) || [];
+      const rows =
+        (await fetchSheet<Record<string, string>>(SHEET_URL_BY_TABLE[table])) || [];
       const headers = rows.length ? Object.keys(rows[0]) : [];
       const emptyCounts: Record<string, number> = {};
       headers.forEach((h) => {
@@ -568,7 +657,7 @@ export async function analyzeSpreadsheetData(): Promise<SheetTableAnalysis[]> {
       });
 
       const distinctValues: Record<string, string[]> = {};
-      ['Mapel', 'Kelas', 'Jenis', 'Status', 'Kategori'].forEach((col) => {
+      ['Mapel', 'Kelas', 'kelas', 'Jenis', 'Status', 'Kategori'].forEach((col) => {
         if (headers.includes(col)) {
           distinctValues[col] = Array.from(
             new Set(rows.map((r) => (r[col] || '').trim()))
@@ -606,6 +695,11 @@ export async function analyzeSpreadsheetData(): Promise<SheetTableAnalysis[]> {
       if (table === 'nilai' && rows.length <= 1) {
         anomalies.push('Tab Nilai saat ini baru berisi 1 data contoh (NISN 3312001).');
       }
+      if (table === 'ketik_cepat_scores' && rows.length === 0) {
+        anomalies.push(
+          'Spreadsheet Ketik Cepat (kolom: nama, kelas, skor) terhubung dan siap menerima/menampilkan data.'
+        );
+      }
 
       return {
         table,
@@ -642,6 +736,9 @@ export async function migrateTableToSupabase(
   else if (table === 'nilai') payload = rows.map((r) => mapNilaiToDb(r as NilaiItem, options.normalize));
   else if (table === 'karya') payload = rows.map((r) => mapKaryaToDb(r as KaryaItem, options.normalize));
   else if (table === 'info') payload = rows.map((r) => mapInfoToDb(r as InfoItem));
+  else if (table === 'ketik_cepat_scores') {
+    payload = rows.map((r) => mapKetikCepatToDb(r as KetikCepatSheetItem, options.normalize));
+  }
 
   const BATCH = 50;
   let inserted = 0;
@@ -665,12 +762,22 @@ export async function fetchSupabaseRowsDirect(table: TableName) {
   if (table === 'tugas') return fetchSupabaseTable('tugas', mapDbToTugas);
   if (table === 'nilai') return fetchSupabaseTable('nilai', mapDbToNilai);
   if (table === 'karya') return fetchSupabaseTable('karya', mapDbToKarya);
+  if (table === 'ketik_cepat_scores') {
+    return fetchSupabaseTable('ketik_cepat_scores', mapDbToKetikCepat);
+  }
   return fetchSupabaseTable('info', mapDbToInfo);
 }
 
 export async function createSupabaseRow(
   table: TableName,
-  item: MateriItem | ItSkillItem | TugasItem | NilaiItem | KaryaItem | InfoItem
+  item:
+    | MateriItem
+    | ItSkillItem
+    | TugasItem
+    | NilaiItem
+    | KaryaItem
+    | InfoItem
+    | KetikCepatSheetItem
 ): Promise<{ error?: string }> {
   let payload: Record<string, unknown>;
   if (table === 'materi') payload = mapMateriToDb(item as MateriItem, true);
@@ -678,7 +785,9 @@ export async function createSupabaseRow(
   else if (table === 'tugas') payload = mapTugasToDb(item as TugasItem, true);
   else if (table === 'nilai') payload = mapNilaiToDb(item as NilaiItem, true);
   else if (table === 'karya') payload = mapKaryaToDb(item as KaryaItem, true);
-  else payload = mapInfoToDb(item as InfoItem);
+  else if (table === 'ketik_cepat_scores') {
+    payload = mapKetikCepatToDb(item as KetikCepatSheetItem, true);
+  } else payload = mapInfoToDb(item as InfoItem);
 
   const { error } = await supabase.from(table).insert(payload);
   return { error: error?.message };
@@ -687,7 +796,14 @@ export async function createSupabaseRow(
 export async function updateSupabaseRow(
   table: TableName,
   id: number,
-  item: MateriItem | ItSkillItem | TugasItem | NilaiItem | KaryaItem | InfoItem
+  item:
+    | MateriItem
+    | ItSkillItem
+    | TugasItem
+    | NilaiItem
+    | KaryaItem
+    | InfoItem
+    | KetikCepatSheetItem
 ): Promise<{ error?: string }> {
   let payload: Record<string, unknown>;
   if (table === 'materi') payload = mapMateriToDb(item as MateriItem, true);
@@ -695,7 +811,20 @@ export async function updateSupabaseRow(
   else if (table === 'tugas') payload = mapTugasToDb(item as TugasItem, true);
   else if (table === 'nilai') payload = mapNilaiToDb(item as NilaiItem, true);
   else if (table === 'karya') payload = mapKaryaToDb(item as KaryaItem, true);
-  else payload = mapInfoToDb(item as InfoItem);
+  else if (table === 'ketik_cepat_scores') {
+    const mapped = mapKetikCepatToDb(item as KetikCepatSheetItem, true);
+    payload = {
+      participant_name: mapped.participant_name,
+      class_name: mapped.class_name,
+      wpm: mapped.wpm,
+      raw_wpm: mapped.raw_wpm,
+      cpm: mapped.cpm,
+      accuracy: mapped.accuracy,
+      mode_label: mapped.mode_label,
+      duration: mapped.duration,
+      timestamp_label: mapped.timestamp_label,
+    };
+  } else payload = mapInfoToDb(item as InfoItem);
 
   const { error } = await supabase.from(table).update(payload).eq('id', id);
   return { error: error?.message };

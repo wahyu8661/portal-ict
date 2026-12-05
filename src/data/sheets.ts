@@ -67,6 +67,21 @@ export interface InfoItem {
   Link?: string;
 }
 
+export interface KetikCepatSheetItem {
+  nama?: string;
+  kelas?: string;
+  skor?: string;
+  Nama?: string;
+  Kelas?: string;
+  Skor?: string;
+  wpm?: string;
+  WPM?: string;
+  akurasi?: string;
+  mode?: string;
+  durasi?: string;
+  waktu?: string;
+}
+
 export const SHEET_URLS = {
   materi:
     'https://docs.google.com/spreadsheets/d/e/2PACX-1vQcsoSottRastpnwgSl8pSf1Qvk3fEszZm_x0zIJDmNGnnZdEbo8cfu2THjfT1MnLuys3soUykIMRDk/pub?gid=0&single=true&output=csv',
@@ -78,6 +93,8 @@ export const SHEET_URLS = {
     'https://docs.google.com/spreadsheets/d/e/2PACX-1vQcsoSottRastpnwgSl8pSf1Qvk3fEszZm_x0zIJDmNGnnZdEbo8cfu2THjfT1MnLuys3soUykIMRDk/pub?gid=1183817522&single=true&output=csv',
   info:
     'https://docs.google.com/spreadsheets/d/e/2PACX-1vQcsoSottRastpnwgSl8pSf1Qvk3fEszZm_x0zIJDmNGnnZdEbo8cfu2THjfT1MnLuys3soUykIMRDk/pub?gid=614160338&single=true&output=csv',
+  ketikCepat:
+    'https://docs.google.com/spreadsheets/d/e/2PACX-1vSmiYtT7Cjdw1kvUM5XVXEFoupXzw9GrDH_Jhux_6zCGl7iLCrMzpyfmrOgV3k-Pm9eDEyqe6xuOOrs/pub?output=csv',
 };
 
 export const DEFAULT_MATERI: MateriItem[] = [];

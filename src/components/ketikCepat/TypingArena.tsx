@@ -838,8 +838,8 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
                   <CheckCircle2 size={16} aria-hidden="true" />
                   <span>
                     {isSyncedRemote
-                      ? 'Tersimpan di Portal & Papan Peringkat'
-                      : 'Tersimpan di Papan Peringkat Lokal'}
+                      ? 'Tersimpan ke Database & Papan Peringkat'
+                      : 'Tersimpan di Papan Peringkat & Siap Unduh CSV'}
                   </span>
                 </span>
               ) : (

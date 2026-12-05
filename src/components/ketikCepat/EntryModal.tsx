@@ -27,7 +27,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
     setClassName(initialClass);
     setError(null);
     const raf = requestAnimationFrame(() => {
-      nameInputRef.current?.focus();
+      nameInputRef.current?.focus({ preventScroll: true });
       nameInputRef.current?.select();
     });
     const onKeyDown = (e: KeyboardEvent) => {

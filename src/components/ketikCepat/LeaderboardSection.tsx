@@ -46,7 +46,7 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({
           <div>
             <h3>Papan Peringkat 15 Besar Tercepat</h3>
             <p>
-              Diurutkan dari kecepatan tertinggi (WPM) · Siap diunduh ke{' '}
+              Terhubung ke Spreadsheet skor (<code>nama, kelas, skor</code>) &amp; siap diunduh ke{' '}
               <code>DB-ketik_cepat.csv</code>
             </p>
           </div>
@@ -114,8 +114,8 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({
         <div className="kc-lb-empty">
           <strong>Belum ada skor latihan yang tersimpan</strong>
           <p>
-            Selesaikan satu sesi Ketik Cepat — nama, kelas, dan skor WPM Anda otomatis
-            tampil di papan peringkat 15 besar.
+            Selesaikan satu sesi Ketik Cepat atau tambahkan baris pada spreadsheet skor — peringkat
+            15 besar otomatis tampil di sini.
           </p>
         </div>
       ) : (
