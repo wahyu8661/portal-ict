@@ -6965,3 +6965,57 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
     width: 100%;
   }
 }
+
+.kc-lb-error-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.kc-tips-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-top: 0.35rem;
+}
+.kc-tips-head {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 1.05rem 1.25rem;
+  box-shadow: 0 8px 22px rgba(16, 35, 128, 0.05);
+}
+.kc-tips-kicker {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0369A1;
+  margin-bottom: 0.2rem;
+}
+.kc-tips-head h3 {
+  font-family: var(--disp);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+.kc-tips-head p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+.kc-tips-section .games-info-grid {
+  margin-top: 0;
+}
+.games-info-card p code {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.1rem 0.4rem;
+}

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, Sparkles } from 'lucide-react';
+import { Eye, Gauge, Keyboard, Sparkles, Target } from 'lucide-react';
 import {
-  clearKetikCepatScores,
   loadKetikCepatScores,
   readIdentityStorage,
   saveIdentityStorage,
@@ -14,7 +13,6 @@ import type {
   TypingResult,
   WordMode,
 } from '../../types/ketikCepat';
-import { ConfirmModal } from './ConfirmModal';
 import { EntryModal } from './EntryModal';
 import { LeaderboardSection } from './LeaderboardSection';
 import { RealTimeChart } from './RealTimeChart';
@@ -45,9 +43,6 @@ export function KetikCepatGame() {
   const [savedResultIds, setSavedResultIds] = useState<Set<string>>(() => new Set());
   const [syncedRemoteIds, setSyncedRemoteIds] = useState<Set<string>>(() => new Set());
 
-  const [isConfirmClearOpen, setIsConfirmClearOpen] = useState(false);
-  const [isConfirmBusy, setIsConfirmBusy] = useState(false);
-
   const fetchScores = useCallback(async (silent = false) => {
     if (!silent) setIsLoadingScores(true);
     try {
@@ -56,7 +51,7 @@ export function KetikCepatGame() {
       setScoreError(null);
     } catch {
       if (!silent) {
-        setScoreError('Gagal memuat data papan peringkat.');
+        setScoreError('Gagal memuat data papan peringkat. Tekan Muat Ulang untuk mencoba lagi.');
       }
     } finally {
       if (!silent) setIsLoadingScores(false);
@@ -98,17 +93,6 @@ export function KetikCepatGame() {
       setSaveError('Gagal menyimpan skor. Silakan tekan "Simpan Ulang Skor".');
     } finally {
       setIsSavingScore(false);
-    }
-  }, []);
-
-  const handleConfirmClear = useCallback(async () => {
-    setIsConfirmBusy(true);
-    try {
-      await clearKetikCepatScores();
-      setScores([]);
-      setIsConfirmClearOpen(false);
-    } finally {
-      setIsConfirmBusy(false);
     }
   }, []);
 
@@ -159,43 +143,90 @@ export function KetikCepatGame() {
         isLoading={isLoadingScores}
         error={scoreError}
         onRefresh={() => fetchScores(false)}
-        onRequestClear={() => setIsConfirmClearOpen(true)}
       />
 
-      <div className="games-info-grid">
-        <article className="games-info-card">
-          <div className="games-info-head">
-            <span className="games-info-icon navy">
-              <Keyboard size={18} />
-            </span>
-            <div>
-              <div className="games-info-kicker">Teknik 10 Jari</div>
-              <h3>Posisi Home Row &amp; Ritme Stabil</h3>
-            </div>
-          </div>
+      {/* Tips & Trik Mengetik Cepat */}
+      <div className="kc-tips-section">
+        <div className="kc-tips-head">
+          <span className="kc-tips-kicker">Panduan Latihan</span>
+          <h3>Tips &amp; Trik Cara Mengetik Cepat 10 Jari</h3>
           <p>
-            Letakkan jari telunjuk pada tombol bertanda tonjolan (<strong>F</strong> dan{' '}
-            <strong>J</strong>). Utamakan akurasi di atas <strong>95%</strong> sebelum
-            mengejar rekor WPM tertinggi agar kesalahan huruf berkurang drastis.
+            Terapkan empat kebiasaan berikut agar kecepatan (WPM) dan ketepatan jari meningkat
+            secara konsisten.
           </p>
-        </article>
+        </div>
 
-        <article className="games-info-card">
-          <div className="games-info-head">
-            <span className="games-info-icon gold">
-              <Sparkles size={18} />
-            </span>
-            <div>
-              <div className="games-info-kicker">Mode &amp; Ekspor Data</div>
-              <h3>Indonesia, English, hingga Sintaks Kode</h3>
+        <div className="games-info-grid">
+          <article className="games-info-card">
+            <div className="games-info-head">
+              <span className="games-info-icon navy">
+                <Keyboard size={18} />
+              </span>
+              <div>
+                <div className="games-info-kicker">Tips 01 · Posisi Jari</div>
+                <h3>Kuasai Tombol Home Row</h3>
+              </div>
             </div>
-          </div>
-          <p>
-            Coba mode <strong>Pemrograman &amp; Simbol</strong> untuk melatih ketepatan mengetik
-            tanda kurung, operator logika, dan sintaks TypeScript/JavaScript. Rekap skor dapat
-            diunduh langsung ke format <code>DB-ketik_cepat.csv</code>.
-          </p>
-        </article>
+            <p>
+              Letakkan jari tangan kiri di tombol <strong>A · S · D · F</strong> dan tangan kanan di{' '}
+              <strong>J · K · L · ;</strong>. Rasakan tonjolan kecil pada huruf <strong>F</strong>{' '}
+              dan <strong>J</strong> dengan telunjuk agar jari selalu kembali ke posisi tepat tanpa
+              melihat keyboard, serta gunakan ibu jari untuk menekan <strong>Spasi</strong>.
+            </p>
+          </article>
+
+          <article className="games-info-card">
+            <div className="games-info-head">
+              <span className="games-info-icon emerald">
+                <Target size={18} />
+              </span>
+              <div>
+                <div className="games-info-kicker">Tips 02 · Akurasi Dulu</div>
+                <h3>Kejar Akurasi Minimal 95%</h3>
+              </div>
+            </div>
+            <p>
+              Jangan terburu-buru di awal. Kesalahan satu huruf memaksa jari menekan{' '}
+              <strong>Backspace</strong> berulang kali dan memutus ritme. Biasakan mengetik tepat
+              dengan tempo tenang—kecepatan WPM akan naik otomatis seiring berkurangnya salah ketik.
+            </p>
+          </article>
+
+          <article className="games-info-card">
+            <div className="games-info-head">
+              <span className="games-info-icon sky">
+                <Eye size={18} />
+              </span>
+              <div>
+                <div className="games-info-kicker">Tips 03 · Fokus Mata &amp; Postur</div>
+                <h3>Baca 1–2 Kata di Depan</h3>
+              </div>
+            </div>
+            <p>
+              Arahkan pandangan ke layar pada kata berikutnya sebelum kata yang sedang diketik
+              selesai agar otak bersiap menekan tombol selanjutnya. Duduk tegak, bahu rileks, dan
+              pastikan pergelangan tangan tidak menekan terlalu keras ke meja.
+            </p>
+          </article>
+
+          <article className="games-info-card">
+            <div className="games-info-head">
+              <span className="games-info-icon gold">
+                <Gauge size={18} />
+              </span>
+              <div>
+                <div className="games-info-kicker">Tips 04 · Latihan Rutin</div>
+                <h3>Jaga Ritme &amp; Variasikan Mode</h3>
+              </div>
+            </div>
+            <p>
+              Berlatih <strong>10 menit setiap hari</strong> jauh lebih efektif daripada latihan
+              lama tetapi jarang. Gunakan mode <strong>ID Lanjutan</strong> untuk kata berimbuhan
+              atau mode <strong>Kode</strong> untuk melatih jari kelingking menekan simbol. Tekan{' '}
+              <code>Tab + Enter</code> kapan saja untuk langsung mengulang sesi.
+            </p>
+          </article>
+        </div>
       </div>
 
       <EntryModal
@@ -204,18 +235,6 @@ export function KetikCepatGame() {
         initialClass={className}
         onSubmit={handleEntrySubmit}
         onClose={() => setIsEntryModalOpen(false)}
-      />
-
-      <ConfirmModal
-        isOpen={isConfirmClearOpen}
-        title="Kosongkan Papan Peringkat?"
-        description={`Tindakan ini akan menghapus seluruh ${scores.length} catatan skor dari papan peringkat di perangkat ini. Pastikan Anda sudah mengunduh file DB-ketik_cepat.csv jika masih diperlukan.`}
-        confirmLabel="Ya, Kosongkan Skor"
-        cancelLabel="Batal"
-        isDestructive
-        isLoading={isConfirmBusy}
-        onConfirm={handleConfirmClear}
-        onCancel={() => setIsConfirmClearOpen(false)}
       />
     </div>
   );

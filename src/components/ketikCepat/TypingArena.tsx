@@ -839,7 +839,7 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
                   <span>
                     {isSyncedRemote
                       ? 'Tersimpan ke Database & Papan Peringkat'
-                      : 'Tersimpan di Papan Peringkat & Siap Unduh CSV'}
+                      : 'Tersimpan di Papan Peringkat'}
                   </span>
                 </span>
               ) : (

@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download, RefreshCw, Search, Trash2, Trophy } from 'lucide-react';
-import { downloadKetikCepatCsv } from '../../data/ketikCepatDb';
+import { RefreshCw, Search, Trophy } from 'lucide-react';
 import type { ClassroomScore } from '../../types/ketikCepat';
 
 interface LeaderboardSectionProps {
@@ -8,7 +7,6 @@ interface LeaderboardSectionProps {
   isLoading: boolean;
   error: string | null;
   onRefresh: () => void;
-  onRequestClear: () => void;
 }
 
 const MAX_LEADERBOARD_ROWS = 15;
@@ -18,7 +16,6 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({
   isLoading,
   error,
   onRefresh,
-  onRequestClear,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -46,23 +43,12 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({
           <div>
             <h3>Papan Peringkat 15 Besar Tercepat</h3>
             <p>
-              Terhubung ke Spreadsheet skor (<code>nama, kelas, skor</code>) &amp; siap diunduh ke{' '}
-              <code>DB-ketik_cepat.csv</code>
+              Diurutkan otomatis dari kecepatan tertinggi (WPM) dan akurasi terbaik
             </p>
           </div>
         </div>
 
         <div className="kc-lb-actions">
-          <button
-            type="button"
-            onClick={() => downloadKetikCepatCsv(scores)}
-            disabled={scores.length === 0}
-            className="games-util-btn"
-          >
-            <Download size={14} aria-hidden="true" />
-            <span>Unduh DB-ketik_cepat.csv</span>
-          </button>
-
           <button
             type="button"
             onClick={onRefresh}
@@ -76,17 +62,6 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({
             />
             <span>Muat Ulang</span>
           </button>
-
-          {scores.length > 0 ? (
-            <button
-              type="button"
-              onClick={onRequestClear}
-              className="kc-clear-btn"
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              <span>Kosongkan</span>
-            </button>
-          ) : null}
         </div>
       </div>
 
@@ -106,7 +81,24 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({
         </div>
       </div>
 
-      {error ? <div className="kc-lb-error">{error}</div> : null}
+      {error ? (
+        <div className="kc-lb-error kc-lb-error-row">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isLoading}
+            className="games-util-btn"
+          >
+            <RefreshCw
+              size={14}
+              className={isLoading ? 'kc-spin' : undefined}
+              aria-hidden="true"
+            />
+            <span>Muat Ulang</span>
+          </button>
+        </div>
+      ) : null}
 
       {isLoading && scores.length === 0 ? (
         <div className="kc-lb-empty">Memuat papan peringkat 15 besar...</div>
@@ -114,8 +106,8 @@ export const LeaderboardSection: React.FC<LeaderboardSectionProps> = ({
         <div className="kc-lb-empty">
           <strong>Belum ada skor latihan yang tersimpan</strong>
           <p>
-            Selesaikan satu sesi Ketik Cepat atau tambahkan baris pada spreadsheet skor — peringkat
-            15 besar otomatis tampil di sini.
+            Selesaikan satu sesi Ketik Cepat — nama, kelas, dan skor WPM Anda otomatis
+            tampil di papan peringkat 15 besar.
           </p>
         </div>
       ) : (
