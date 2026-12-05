@@ -195,6 +195,39 @@ where not exists (
     and (upper(tag) = 'DSI' or lower(judul) = 'dampak sosial informatika')
 );
 
+-- Tabel skor latihan Ketik Cepat
+create table if not exists public.ketik_cepat_scores (
+  id bigserial primary key,
+  client_id text unique,
+  timestamp_label text default '',
+  participant_name text not null,
+  class_name text not null,
+  mode text not null default 'id-common',
+  mode_label text not null default 'Indonesia',
+  duration integer not null default 60,
+  wpm integer not null default 0,
+  raw_wpm integer not null default 0,
+  cpm integer not null default 0,
+  accuracy numeric(5,1) not null default 100.0,
+  correct_chars integer not null default 0,
+  incorrect_chars integer not null default 0,
+  correct_words integer not null default 0,
+  incorrect_words integer not null default 0,
+  peak_wpm integer not null default 0,
+  created_at_ms bigint not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_kc_wpm on public.ketik_cepat_scores (wpm desc, accuracy desc);
+
+alter table public.ketik_cepat_scores enable row level security;
+drop policy if exists "portal_read_kc" on public.ketik_cepat_scores;
+drop policy if exists "portal_insert_kc" on public.ketik_cepat_scores;
+drop policy if exists "guru_delete_kc" on public.ketik_cepat_scores;
+create policy "portal_read_kc" on public.ketik_cepat_scores for select using (true);
+create policy "portal_insert_kc" on public.ketik_cepat_scores for insert with check (true);
+create policy "guru_delete_kc" on public.ketik_cepat_scores for delete to authenticated using (true);
+
 -- Refresh schema cache PostgREST agar API langsung mengenali tabel baru
 notify pgrst, 'reload schema';
 `;

@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { DsiMateriPage } from './components/DsiMateriPage';
+import { GamesPage } from './components/GamesPage';
 import { CardMediaImage, MediaBox } from './components/MediaBox';
 import { KaryaDetailPage } from './components/KaryaDetailPage';
 import { PointerFX } from './components/PointerFX';
@@ -42,6 +43,7 @@ type PortalPage =
   | 'materi'
   | 'materi-dsi'
   | 'it-skills'
+  | 'games'
   | 'tugas'
   | 'nilai'
   | 'karya-detail';
@@ -133,6 +135,9 @@ function getRouteFromLocation(): RouteState {
   }
   if (hash === '#/it-skills' || hash === '#it-skills' || path.endsWith('/it-skills')) {
     return { isTeacher: false, page: 'it-skills', anchor: null };
+  }
+  if (hash === '#/games' || hash === '#games' || path.endsWith('/games')) {
+    return { isTeacher: false, page: 'games', anchor: null };
   }
   if (hash === '#/tugas' || hash === '#tugas' || path.endsWith('/tugas')) {
     return { isTeacher: false, page: 'tugas', anchor: null };
@@ -431,6 +436,17 @@ export default function App() {
               <GoldSquiggle />
             </a>
             <a
+              href="#/games"
+              className={activePage === 'games' ? 'active' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('games');
+              }}
+            >
+              Games
+              <GoldSquiggle />
+            </a>
+            <a
               href="#/tugas"
               className={activePage === 'tugas' ? 'active' : undefined}
               onClick={(e) => {
@@ -533,6 +549,16 @@ export default function App() {
             }}
           >
             🛠️ IT Skills
+          </a>
+          <a
+            href="#/games"
+            className={activePage === 'games' ? 'active' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('games');
+            }}
+          >
+            🎮 Games
           </a>
           <a
             href="#/tugas"
@@ -670,6 +696,13 @@ export default function App() {
                         iconCls: 'indigo',
                         title: 'IT Skills',
                         sub: 'Praktik Skill Digital →',
+                      },
+                      {
+                        page: 'games' as PortalPage,
+                        icon: '🎮',
+                        iconCls: 'emerald',
+                        title: 'Games',
+                        sub: 'EduQuest & Ketik Cepat →',
                       },
                       {
                         page: 'tugas' as PortalPage,
@@ -949,6 +982,13 @@ export default function App() {
                 <button
                   type="button"
                   className="subpage-pill"
+                  onClick={() => navigateTo('games')}
+                >
+                  🎮 Games
+                </button>
+                <button
+                  type="button"
+                  className="subpage-pill"
                   onClick={() => navigateTo('tugas')}
                 >
                   📝 Tugas &amp; Kuis
@@ -1090,6 +1130,13 @@ export default function App() {
                 <button
                   type="button"
                   className="subpage-pill"
+                  onClick={() => navigateTo('games')}
+                >
+                  🎮 Games
+                </button>
+                <button
+                  type="button"
+                  className="subpage-pill"
                   onClick={() => navigateTo('tugas')}
                 >
                   📝 Tugas &amp; Kuis
@@ -1149,6 +1196,8 @@ export default function App() {
             </div>
           </section>
         </>
+      ) : activePage === 'games' ? (
+        <GamesPage onNavigate={(page) => navigateTo(page)} />
       ) : activePage === 'tugas' ? (
         <>
           <header className="subpage-hero">
@@ -1189,6 +1238,13 @@ export default function App() {
                   onClick={() => navigateTo('it-skills')}
                 >
                   🛠️ IT Skills
+                </button>
+                <button
+                  type="button"
+                  className="subpage-pill"
+                  onClick={() => navigateTo('games')}
+                >
+                  🎮 Games
                 </button>
                 <button
                   type="button"
@@ -1325,6 +1381,13 @@ export default function App() {
                 onClick={() => navigateTo('it-skills')}
               >
                 🛠️ IT Skills
+              </button>
+              <button
+                type="button"
+                className="subpage-pill"
+                onClick={() => navigateTo('games')}
+              >
+                🎮 Games
               </button>
               <button
                 type="button"
@@ -1560,6 +1623,17 @@ export default function App() {
                       }}
                     >
                       IT Skills
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#/games"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('games');
+                      }}
+                    >
+                      Games
                     </a>
                   </li>
                   <li>

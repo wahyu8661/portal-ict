@@ -1,0 +1,5235 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>EduQuest Adventure — Petualangan Menjelajahi Dunia Logika</title>
+    <meta
+      name="description"
+      content="Game edukasi platformer 2D Informatika (Berpikir Komputasional) untuk siswa SMP kelas 7-9: Petualangan Menjelajahi Dunia Logika."
+    />
+    <meta property="og:title" content="EduQuest Adventure" />
+    <meta
+      property="og:description"
+      content="Petualangan Menjelajahi Dunia Logika — Game Edukasi Platformer 2D Informatika SMP."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#102380" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =========================================================
+         1. RESET & BASE LAYOUT (Attaufiq Remix - Mobile & Desktop)
+      ========================================================= */
+      :root {
+        --sky-top: #0B1A63;
+        --sky-bottom: #EAF6FE;
+        --navy: #102380;
+        --navy-dark: #0B1A63;
+        --gold: #FDD000;
+        --gold-glow: #F1B23A;
+        --sky: #00A1E9;
+        --forest-dark: #064E3B;
+        --forest-mid: #10B981;
+        --amber-main: #F1B23A;
+        --amber-dark: #B45309;
+        --amber-light: #FEF3C7;
+        --wood-dark: #0B1A63;
+        --wood-mid: #102380;
+        --panel-bg: rgba(251, 246, 234, 0.97);
+        --panel-border: #102380;
+        --text-main: #102380;
+        --text-muted: #4C5885;
+        --danger: #E11D48;
+        --success: #10B981;
+        --font-display: "Plus Jakarta Sans", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+        --font-body: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background-color: #38bdf8;
+        font-family: var(--font-body);
+        color: var(--text-main);
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+
+      /* Container Utama Game */
+      #game-shell {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 65%, #dcfce7 100%);
+      }
+
+      #game-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+
+      /* Utilitas */
+      .hidden {
+        display: none !important;
+      }
+
+      button {
+        font-family: var(--font-display);
+        cursor: pointer;
+        border: none;
+        outline: none;
+        touch-action: manipulation;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #fde047;
+        outline-offset: 2px;
+      }
+
+      /* =========================================================
+         2. HUD / INFORMASI PERMAINAN (Top Bar)
+      ========================================================= */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+        pointer-events: none;
+      }
+
+      .hud-panel {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(11, 26, 99, 0.88);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #FBF6EA;
+        border: 2px solid rgba(253, 208, 0, 0.35);
+        border-radius: 16px;
+        padding: 6px 14px;
+        box-shadow: 0 6px 18px rgba(11, 26, 99, 0.32);
+        min-height: 44px;
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hud-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #cbd5e1;
+        letter-spacing: 0.02em;
+      }
+
+      .hud-divider {
+        width: 1px;
+        height: 18px;
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .hearts-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .heart-icon {
+        width: 18px;
+        height: 18px;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+
+      .heart-icon.lost {
+        opacity: 0.28;
+        transform: scale(0.85);
+      }
+
+      .hud-actions {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .hud-btn {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 14px;
+        background: rgba(11, 26, 99, 0.88);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 2px solid rgba(253, 208, 0, 0.35);
+        color: #FBF6EA;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 6px 16px rgba(11, 26, 99, 0.3);
+        transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .hud-btn:hover {
+        background: rgba(16, 35, 128, 0.96);
+        border-color: #FDD000;
+      }
+
+      .hud-btn:active {
+        transform: scale(0.94);
+      }
+
+      .hud-btn svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      /* =========================================================
+         3. KONTROL LAYAR SENTUH (Thumb Zone Ergonomics)
+      ========================================================= */
+      #touch-controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 25;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 10px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        pointer-events: none;
+        touch-action: none;
+      }
+
+      .touch-group {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        pointer-events: none;
+      }
+
+      .ctrl-btn {
+        pointer-events: auto;
+        width: 68px;
+        height: 68px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.84);
+        border: 3px solid rgba(15, 23, 42, 0.75);
+        box-shadow: 0 6px 0 rgba(15, 23, 42, 0.75), 0 10px 20px rgba(15, 23, 42, 0.25);
+        color: #0f172a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.08s ease;
+      }
+
+      .ctrl-btn.jump-btn {
+        width: 82px;
+        height: 74px;
+        border-radius: 26px;
+        background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+        border-color: #78350f;
+        box-shadow: 0 6px 0 #78350f, 0 10px 20px rgba(120, 53, 15, 0.28);
+        color: #451a03;
+      }
+
+      .ctrl-btn.active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 rgba(15, 23, 42, 0.75), 0 4px 10px rgba(15, 23, 42, 0.2);
+        background: #e2e8f0;
+      }
+
+      .ctrl-btn.jump-btn.active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 #78350f, 0 4px 10px rgba(120, 53, 15, 0.22);
+        background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+      }
+
+      .ctrl-btn svg {
+        width: 28px;
+        height: 28px;
+        pointer-events: none;
+      }
+
+      .ctrl-btn span {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        pointer-events: none;
+      }
+
+      /* =========================================================
+         3B. KONTROL BOSS BATTLE (Guitar Hero Huruf A-S-D-F)
+      ========================================================= */
+      #boss-controls {
+        position: fixed;
+        left: 50%;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: min(94vw, 500px);
+        z-index: 26;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        pointer-events: auto;
+        touch-action: none;
+      }
+
+      .lane-btn {
+        height: 64px;
+        border-radius: 18px;
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 900;
+        color: #ffffff;
+        border: 3px solid #0f172a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.08s ease;
+      }
+
+      .lane-btn small {
+        font-size: 9px;
+        font-weight: 700;
+        opacity: 0.9;
+        margin-top: 3px;
+        letter-spacing: 0.04em;
+        pointer-events: none;
+      }
+
+      .lane-btn.lane-0 {
+        background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+        box-shadow: 0 5px 0 #7f1d1d, 0 8px 16px rgba(15, 23, 42, 0.35);
+      }
+      .lane-btn.lane-1 {
+        background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+        color: #451a03;
+        box-shadow: 0 5px 0 #78350f, 0 8px 16px rgba(15, 23, 42, 0.35);
+      }
+      .lane-btn.lane-2 {
+        background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+        box-shadow: 0 5px 0 #14532d, 0 8px 16px rgba(15, 23, 42, 0.35);
+      }
+      .lane-btn.lane-3 {
+        background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+        box-shadow: 0 5px 0 #0c4a6e, 0 8px 16px rgba(15, 23, 42, 0.35);
+      }
+
+      .lane-btn.active {
+        transform: translateY(4px);
+        filter: brightness(1.18);
+        box-shadow: 0 1px 0 #0f172a;
+      }
+
+      /* =========================================================
+         3C. KONTROL LABIRIN DUNIA 2 (D-Pad Sentuh 4 Arah)
+      ========================================================= */
+      #maze-controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 25;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 10px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        pointer-events: none;
+        touch-action: none;
+      }
+
+      .maze-pad-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        pointer-events: none;
+      }
+
+      .maze-pad-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .dpad-btn {
+        pointer-events: auto;
+        width: 62px;
+        height: 58px;
+        border-radius: 18px;
+        background: rgba(15, 23, 42, 0.86);
+        border: 3px solid #38bdf8;
+        box-shadow: 0 5px 0 #0c4a6e, 0 8px 16px rgba(2, 6, 23, 0.38);
+        color: #e0f2fe;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        transition: transform 0.06s ease, background-color 0.08s ease;
+      }
+
+      .dpad-btn svg {
+        width: 24px;
+        height: 24px;
+        pointer-events: none;
+      }
+
+      .dpad-btn span {
+        font-size: 9px;
+        font-weight: 800;
+        pointer-events: none;
+      }
+
+      .dpad-btn.active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #0c4a6e;
+        background: #0284c7;
+        color: #ffffff;
+      }
+
+      /* =========================================================
+         4. OVERLAY LAYAR (Title, Petunjuk, Pause, Game Over, Win)
+      ========================================================= */
+      .screen-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.42);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+
+      #title-screen {
+        background: linear-gradient(180deg, rgba(14, 165, 233, 0.14) 0%, rgba(20, 83, 45, 0.22) 100%);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      .card-modal {
+        width: 100%;
+        max-width: 520px;
+        max-height: 92dvh;
+        overflow-y: auto;
+        background: var(--panel-bg);
+        border: 4px solid #102380;
+        border-radius: 28px;
+        padding: 26px 24px;
+        box-shadow: 0 10px 0 #0B1A63, 0 24px 48px rgba(11, 26, 99, 0.42);
+        text-align: center;
+        color: var(--text-main);
+        animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.94) translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .title-kicker {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #102380;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+      }
+
+      .game-title {
+        font-family: var(--font-display);
+        font-size: clamp(28px, 6vw, 40px);
+        font-weight: 800;
+        line-height: 1.1;
+        color: #102380;
+        text-shadow: 0 2px 0 rgba(253, 208, 0, 0.65);
+        margin-bottom: 8px;
+      }
+
+      .game-subtitle {
+        font-size: clamp(14.5px, 3vw, 17px);
+        font-weight: 700;
+        color: #0086C9;
+        margin-bottom: 18px;
+      }
+
+      .title-illustration {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin: 0 auto 18px;
+        padding: 12px 16px;
+        background: #FFFFFF;
+        border: 2px solid rgba(16, 35, 128, 0.16);
+        border-radius: 18px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #102380;
+        text-align: left;
+      }
+
+      .btn-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 16px;
+      }
+
+      .btn-cartoon {
+        min-height: 48px;
+        padding: 12px 24px;
+        border-radius: 16px;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #0B1A63 0%, #102380 100%);
+        color: #FDD000;
+        border: 3px solid #071247;
+        box-shadow: 0 5px 0 #071247;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      }
+
+      .btn-primary:hover {
+        filter: brightness(1.08);
+      }
+
+      .btn-primary:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #071247;
+      }
+
+      .btn-secondary {
+        background: linear-gradient(135deg, #FDD000 0%, #F1B23A 100%);
+        color: #0B1A63;
+        border: 3px solid #875C00;
+        box-shadow: 0 5px 0 #875C00;
+      }
+
+      .btn-secondary:hover {
+        filter: brightness(1.04);
+      }
+
+      .btn-secondary:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #875C00;
+      }
+
+      .btn-neutral {
+        background: #FFFFFF;
+        color: #102380;
+        border: 3px solid rgba(16, 35, 128, 0.35);
+        box-shadow: 0 5px 0 rgba(16, 35, 128, 0.25);
+      }
+
+      .btn-neutral:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 rgba(16, 35, 128, 0.25);
+      }
+
+      .btn-danger {
+        background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+        color: #ffffff;
+        border: 3px solid #7f1d1d;
+        box-shadow: 0 5px 0 #7f1d1d;
+      }
+
+      .btn-danger:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #7f1d1d;
+      }
+
+      /* Petunjuk List */
+      .guide-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        text-align: left;
+        margin: 14px 0 6px;
+      }
+
+      .guide-item {
+        background: #f8fafc;
+        border: 2px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+
+      .guide-item h3 {
+        font-size: 14px;
+        font-weight: 800;
+        color: #0369a1;
+        margin-bottom: 4px;
+      }
+
+      .stat-summary {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 14px 0;
+      }
+
+      .stat-box {
+        background: #f8fafc;
+        border: 2px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 10px;
+      }
+
+      .stat-box .val {
+        font-size: 24px;
+        font-weight: 900;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-box .lbl {
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+      }
+
+      /* Banner Orientasi Portrait (Opsional & Tidak Memaksa) */
+      #portrait-hint {
+        position: fixed;
+        top: 62px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 18;
+        background: rgba(15, 23, 42, 0.78);
+        color: #f8fafc;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 10px;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      #portrait-hint.visible {
+        opacity: 1;
+      }
+
+      /* =========================================================
+         5. MEDIA QUERIES (HP Portrait & Landscape Kecil)
+      ========================================================= */
+      @media (max-width: 640px) {
+        #hud {
+          gap: 6px;
+          padding: max(6px, env(safe-area-inset-top)) 8px 6px 8px;
+        }
+
+        .hud-panel {
+          gap: 8px;
+          padding: 4px 10px;
+          border-radius: 12px;
+        }
+
+        .hud-item {
+          font-size: 12.5px;
+          gap: 4px;
+        }
+
+        .hud-label {
+          display: none;
+        }
+
+        .hud-btn {
+          min-width: 42px;
+          min-height: 42px;
+          padding: 0 8px;
+          border-radius: 12px;
+        }
+
+        .hud-btn .btn-text {
+          display: none;
+        }
+
+        .ctrl-btn {
+          width: 60px;
+          height: 60px;
+          border-radius: 18px;
+        }
+
+        .ctrl-btn.jump-btn {
+          width: 72px;
+          height: 66px;
+          border-radius: 22px;
+        }
+
+        .card-modal {
+          padding: 20px 16px;
+          border-radius: 22px;
+        }
+      }
+
+      @media (max-height: 430px) and (orientation: landscape) {
+        .card-modal {
+          padding: 16px 18px;
+          max-width: 480px;
+        }
+
+        .title-illustration {
+          padding: 8px 12px;
+          margin-bottom: 12px;
+        }
+
+        .btn-cartoon {
+          min-height: 44px;
+          padding: 10px 20px;
+          font-size: 15px;
+        }
+
+        .ctrl-btn {
+          width: 58px;
+          height: 58px;
+        }
+
+        .ctrl-btn.jump-btn {
+          width: 70px;
+          height: 64px;
+        }
+
+        .lane-btn {
+          height: 52px;
+          font-size: 20px;
+          border-radius: 14px;
+        }
+
+        .dpad-btn {
+          width: 54px;
+          height: 50px;
+          border-radius: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-shell">
+      <!-- Arena Canvas Utama -->
+      <canvas id="game-canvas" aria-label="Arena permainan EduQuest Adventure"></canvas>
+
+      <!-- Hint lembut saat mode portrait -->
+      <div id="portrait-hint" role="status" aria-live="polite">
+        Putar HP ke posisi mendatar (landscape) untuk pandangan lebih luas
+      </div>
+
+      <!-- HUD / Informasi Permainan -->
+      <header id="hud" class="hidden" aria-label="Informasi permainan">
+        <div class="hud-panel">
+          <div class="hud-item" title="Nama Pemain">
+            <span class="hud-label">Pemain:</span>
+            <span id="hud-player">Penjelajah</span>
+          </div>
+          <div class="hud-divider" aria-hidden="true"></div>
+          <div class="hud-item" title="Level Aktif">
+            <span id="hud-level">Dunia 1</span>
+          </div>
+          <div class="hud-divider" aria-hidden="true"></div>
+          <div class="hud-item" title="Skor">
+            <span class="hud-label">Skor:</span>
+            <span id="hud-score">0</span>
+          </div>
+          <div class="hud-divider" aria-hidden="true"></div>
+          <div class="hud-item" title="Nyawa Tersisa" aria-label="Nyawa">
+            <div class="hearts-group" id="hud-hearts"></div>
+            <span id="hud-lives-text">3</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button type="button" class="hud-btn" id="btn-mute" aria-label="Suara aktif" title="Matikan / Nyalakan Suara">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span class="btn-text" id="mute-label">Suara</span>
+          </button>
+
+          <button type="button" class="hud-btn" id="btn-pause" aria-label="Jeda Permainan" title="Jeda (Esc)">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+            </svg>
+            <span class="btn-text">Jeda</span>
+          </button>
+
+          <button type="button" class="hud-btn" id="btn-hud-restart" aria-label="Mulai Ulang Permainan" title="Mulai Ulang">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-text">Ulang</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Kontrol Layar Sentuh (Pointer Events) -->
+      <div id="touch-controls" class="hidden" aria-label="Kontrol sentuh">
+        <div class="touch-group">
+          <button type="button" class="ctrl-btn" id="touch-left" aria-label="Gerak ke kiri">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15.5 5.5L8.5 12l7 6.5V5.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+            <span>KIRI</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="touch-right" aria-label="Gerak ke kanan">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8.5 5.5L15.5 12l-7 6.5V5.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+            <span>KANAN</span>
+          </button>
+        </div>
+
+        <div class="touch-group">
+          <button type="button" class="ctrl-btn jump-btn" id="touch-jump" aria-label="Lompat">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 5l7 7h-4.5v7h-5v-7H5l7-7z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+            </svg>
+            <span>LOMPAT</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kontrol Boss Battle Level 1: Tembakan Gitar Hero Huruf -->
+      <div id="boss-controls" class="hidden" aria-label="Tombol tembak huruf">
+        <button type="button" class="lane-btn lane-0" data-lane="0" aria-label="Tembak Huruf A">
+          A<small>TEMBAK</small>
+        </button>
+        <button type="button" class="lane-btn lane-1" data-lane="1" aria-label="Tembak Huruf S">
+          S<small>TEMBAK</small>
+        </button>
+        <button type="button" class="lane-btn lane-2" data-lane="2" aria-label="Tembak Huruf D">
+          D<small>TEMBAK</small>
+        </button>
+        <button type="button" class="lane-btn lane-3" data-lane="3" aria-label="Tembak Huruf F">
+          F<small>TEMBAK</small>
+        </button>
+      </div>
+
+      <!-- Kontrol Labirin Dunia 2 (D-Pad 4 Arah) -->
+      <div id="maze-controls" class="hidden" aria-label="Kontrol labirin 4 arah">
+        <div class="maze-pad-group">
+          <button type="button" class="dpad-btn" id="maze-left" aria-label="Ke kiri">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5.5L8.5 12l7 6.5V5.5z" /></svg>
+            <span>KIRI</span>
+          </button>
+          <button type="button" class="dpad-btn" id="maze-right" aria-label="Ke kanan">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5.5L15.5 12l-7 6.5V5.5z" /></svg>
+            <span>KANAN</span>
+          </button>
+        </div>
+
+        <div class="maze-pad-vertical">
+          <button type="button" class="dpad-btn" id="maze-up" aria-label="Ke atas">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 15.5L12 8.5l6.5 7H5.5z" /></svg>
+            <span>ATAS</span>
+          </button>
+          <button type="button" class="dpad-btn" id="maze-down" aria-label="Ke bawah">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 8.5L12 15.5l6.5-7H5.5z" /></svg>
+            <span>BAWAH</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. HALAMAN PEMBUKA -->
+      <section id="title-screen" class="screen-overlay" aria-label="Halaman Pembuka">
+        <div class="card-modal">
+          <p class="title-kicker">LAB ICT ATTAUFIQ · BERPIKIR KOMPUTASIONAL</p>
+          <h1 class="game-title">EduQuest Adventure</h1>
+          <p class="game-subtitle">Petualangan Menjelajahi Dunia Logika</p>
+
+          <div class="title-illustration">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" style="flex-shrink: 0" aria-hidden="true">
+              <circle cx="24" cy="24" r="22" fill="#0F172A" stroke="#38BDF8" stroke-width="3" />
+              <ellipse cx="24" cy="26" rx="10" ry="12" fill="#EF4444" stroke="#F8FAFC" stroke-width="2" />
+              <circle cx="24" cy="15" r="5" fill="#1E293B" stroke="#F8FAFC" stroke-width="1.8" />
+              <path d="M19 11L14 6M29 11L34 6M14 22L8 20M34 22L40 20M14 28L8 30M34 28L40 30" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <div>
+              Jelajahi <strong>Dunia 1</strong> (bersihkan Bug &amp; lawan Raja Bug dengan huruf A-S-D-F) dan <strong>Dunia 2</strong> (Labirin Virus &amp; tangkap Perangkat Komputer)!
+            </div>
+          </div>
+
+          <div class="btn-stack">
+            <button type="button" class="btn-cartoon btn-primary" id="btn-start">
+              MULAI PETUALANGAN (DUNIA 1)
+            </button>
+            <button type="button" class="btn-cartoon btn-secondary" id="btn-start-lvl2">
+              LANGSUNG KE DUNIA 2 (LABIRIN)
+            </button>
+            <button type="button" class="btn-cartoon btn-neutral" id="btn-instructions">
+              PETUNJUK
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL PETUNJUK -->
+      <section id="instructions-screen" class="screen-overlay hidden" aria-label="Petunjuk Bermain">
+        <div class="card-modal">
+          <h2 class="game-title" style="font-size: 28px">Petunjuk Bermain</h2>
+          <p class="game-subtitle" style="margin-bottom: 10px">Panduan Dunia 1 &amp; Dunia 2</p>
+
+          <div class="guide-grid">
+            <div class="guide-item">
+              <h3>Dunia 1: Hutan Glitch &amp; Raja Bug</h3>
+              Gerak dengan tombol <strong>Kiri / Kanan / Lompat</strong> (Panah &amp; Spasi di PC). Kumpulkan <strong>Bug (+10)</strong>, masuk <strong>Portal Listrik Biru</strong>, lalu tembak huruf <strong>A · S · D · F</strong> untuk mengalahkan Raja Bug!
+            </div>
+            <div class="guide-item">
+              <h3>Dunia 2: Labirin Virus &amp; Raja Malware</h3>
+              Kejar seluruh <strong>Virus Komputer</strong> yang berlarian di labirin (4 arah: Panah / WASD atau D-Pad sentuh) untuk membuka Portal Biru! Di arena bos, gerakkan penjelajah ke kiri/kanan untuk <strong>menangkap Perangkat Komputer</strong> (CPU, Monitor, Keyboard, Mouse, RAM) dan <strong>hindari Virus</strong> (salah tangkap = <strong>-1 poin</strong>).
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-cartoon btn-neutral" id="btn-close-instructions">
+              KEMBALI
+            </button>
+            <button type="button" class="btn-cartoon btn-primary" id="btn-instructions-start">
+              MULAI PETUALANGAN
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL PAUSE -->
+      <section id="pause-screen" class="screen-overlay hidden" aria-label="Permainan Dijeda">
+        <div class="card-modal" style="max-width: 400px">
+          <h2 class="game-title" style="font-size: 30px">Permainan Dijeda</h2>
+          <p class="game-subtitle">Istirahat sejenak sebelum melangkah lagi</p>
+          <div class="btn-stack">
+            <button type="button" class="btn-cartoon btn-primary" id="btn-resume">
+              LANJUTKAN
+            </button>
+            <button type="button" class="btn-cartoon btn-secondary" id="btn-pause-restart">
+              ULANGI LEVEL INI
+            </button>
+            <button type="button" class="btn-cartoon btn-neutral" id="btn-pause-home">
+              KE HALAMAN UTAMA
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL GAME OVER -->
+      <section id="gameover-screen" class="screen-overlay hidden" aria-label="Game Over">
+        <div class="card-modal" style="max-width: 430px">
+          <h2 class="game-title" style="font-size: 32px; color: #b91c1c">Game Over</h2>
+          <p class="game-subtitle" style="color: #475569">Nyawa penjelajah habis! Coba lagi dan tetap fokus.</p>
+
+          <div class="stat-summary">
+            <div class="stat-box">
+              <div class="val" id="go-score">0</div>
+              <div class="lbl">Skor Akhir</div>
+            </div>
+            <div class="stat-box">
+              <div class="val" id="go-coins">0 / 0</div>
+              <div class="lbl" id="go-stat-lbl">Bug Dibersihkan</div>
+            </div>
+          </div>
+
+          <div class="btn-stack">
+            <button type="button" class="btn-cartoon btn-danger" id="btn-gameover-restart">
+              MAIN LAGI
+            </button>
+            <button type="button" class="btn-cartoon btn-neutral" id="btn-gameover-home">
+              KE HALAMAN UTAMA
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL SELESAI LEVEL (VICTORY) -->
+      <section id="victory-screen" class="screen-overlay hidden" aria-label="Level Selesai">
+        <div class="card-modal" style="max-width: 450px">
+          <p class="title-kicker" id="win-kicker">RAJA BUG DIKALAHKAN!</p>
+          <h2 class="game-title" id="win-title" style="font-size: 30px; color: #15803d">Dunia 1 Selesai!</h2>
+          <p class="game-subtitle" id="win-subtitle">Selamat Penjelajah, langit Dunia Logika kembali bersih dari bug!</p>
+
+          <div class="stat-summary">
+            <div class="stat-box">
+              <div class="val" id="win-score">0</div>
+              <div class="lbl">Skor Total</div>
+            </div>
+            <div class="stat-box">
+              <div class="val" id="win-coins">0 / 0</div>
+              <div class="lbl" id="win-stat-lbl">Bug Dibersihkan</div>
+            </div>
+          </div>
+
+          <div class="btn-stack">
+            <button type="button" class="btn-cartoon btn-primary" id="btn-win-next">
+              LANJUT KE DUNIA 2
+            </button>
+            <button type="button" class="btn-cartoon btn-secondary" id="btn-win-restart">
+              ULANGI LEVEL INI
+            </button>
+            <button type="button" class="btn-cartoon btn-neutral" id="btn-win-home">
+              KE HALAMAN UTAMA
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* =========================================================
+           1. KONFIGURASI & STATE MACHINE
+        ========================================================= */
+        const GAME_STATES = {
+          TITLE: "TITLE",
+          INSTRUCTIONS: "INSTRUCTIONS",
+          PLAYING: "PLAYING",
+          PORTAL_ENTER: "PORTAL_ENTER",
+          BOSS_FIGHT: "BOSS_FIGHT",
+          LEVEL2_MAZE: "LEVEL2_MAZE",
+          PORTAL_ENTER_LVL2: "PORTAL_ENTER_LVL2",
+          BOSS2_FIGHT: "BOSS2_FIGHT",
+          PAUSED: "PAUSED",
+          GAME_OVER: "GAME_OVER",
+          VICTORY: "VICTORY",
+        };
+
+        const CONFIG = {
+          VIRTUAL_HEIGHT: 540,
+          MIN_VIRTUAL_WIDTH: 540,
+          WORLD_WIDTH: 4200,
+          FALL_LIMIT_Y: 620,
+          GRAVITY: 1650,
+          MAX_FALL_SPEED: 920,
+          MOVE_SPEED: 275,
+          GROUND_ACCEL: 2200,
+          AIR_ACCEL: 1550,
+          FRICTION: 2400,
+          JUMP_VELOCITY: -645,
+          COYOTE_TIME: 0.1,
+          JUMP_BUFFER_TIME: 0.11,
+          INITIAL_LIVES: 3,
+          COIN_SCORE: 10,
+        };
+
+        /* =========================================================
+           2. REFERENSI ELEMEN DOM
+        ========================================================= */
+        const canvas = document.getElementById("game-canvas");
+        const ctx = canvas.getContext("2d");
+
+        const hudEl = document.getElementById("hud");
+        const hudLevelEl = document.getElementById("hud-level");
+        const hudScoreEl = document.getElementById("hud-score");
+        const hudHeartsEl = document.getElementById("hud-hearts");
+        const hudLivesTextEl = document.getElementById("hud-lives-text");
+        const touchControlsEl = document.getElementById("touch-controls");
+        const bossControlsEl = document.getElementById("boss-controls");
+        const bossLaneBtns = document.querySelectorAll("#boss-controls .lane-btn");
+        const mazeControlsEl = document.getElementById("maze-controls");
+        const portraitHintEl = document.getElementById("portrait-hint");
+
+        const titleScreen = document.getElementById("title-screen");
+        const instructionsScreen = document.getElementById("instructions-screen");
+        const pauseScreen = document.getElementById("pause-screen");
+        const gameoverScreen = document.getElementById("gameover-screen");
+        const victoryScreen = document.getElementById("victory-screen");
+
+        const btnStart = document.getElementById("btn-start");
+        const btnStartLvl2 = document.getElementById("btn-start-lvl2");
+        const btnInstructions = document.getElementById("btn-instructions");
+        const btnCloseInstructions = document.getElementById("btn-close-instructions");
+        const btnInstructionsStart = document.getElementById("btn-instructions-start");
+        const btnPause = document.getElementById("btn-pause");
+        const btnHudRestart = document.getElementById("btn-hud-restart");
+        const btnMute = document.getElementById("btn-mute");
+        const iconSoundOn = document.getElementById("icon-sound-on");
+        const iconSoundOff = document.getElementById("icon-sound-off");
+        const muteLabel = document.getElementById("mute-label");
+
+        const btnResume = document.getElementById("btn-resume");
+        const btnPauseRestart = document.getElementById("btn-pause-restart");
+        const btnPauseHome = document.getElementById("btn-pause-home");
+        const btnGameoverRestart = document.getElementById("btn-gameover-restart");
+        const btnGameoverHome = document.getElementById("btn-gameover-home");
+        const btnWinNext = document.getElementById("btn-win-next");
+        const btnWinRestart = document.getElementById("btn-win-restart");
+        const btnWinHome = document.getElementById("btn-win-home");
+
+        const touchLeftBtn = document.getElementById("touch-left");
+        const touchRightBtn = document.getElementById("touch-right");
+        const touchJumpBtn = document.getElementById("touch-jump");
+
+        const mazeLeftBtn = document.getElementById("maze-left");
+        const mazeRightBtn = document.getElementById("maze-right");
+        const mazeUpBtn = document.getElementById("maze-up");
+        const mazeDownBtn = document.getElementById("maze-down");
+
+        const goScoreEl = document.getElementById("go-score");
+        const goCoinsEl = document.getElementById("go-coins");
+        const goStatLblEl = document.getElementById("go-stat-lbl");
+        const winKickerEl = document.getElementById("win-kicker");
+        const winTitleEl = document.getElementById("win-title");
+        const winSubtitleEl = document.getElementById("win-subtitle");
+        const winScoreEl = document.getElementById("win-score");
+        const winCoinsEl = document.getElementById("win-coins");
+        const winStatLblEl = document.getElementById("win-stat-lbl");
+
+        /* =========================================================
+           3. SISTEM AUDIO (Web Audio API - Tanpa File Eksternal)
+        ========================================================= */
+        const SoundSystem = {
+          ctx: null,
+          muted: false,
+          unlocked: false,
+
+          unlock() {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) {
+                this.ctx = new AudioCtx();
+              }
+            }
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.ctx.resume().catch(() => {});
+            }
+            this.unlocked = true;
+          },
+
+          toggleMute() {
+            this.muted = !this.muted;
+            iconSoundOn.classList.toggle("hidden", this.muted);
+            iconSoundOff.classList.toggle("hidden", !this.muted);
+            btnMute.setAttribute("aria-label", this.muted ? "Suara dimatikan" : "Suara aktif");
+            muteLabel.textContent = this.muted ? "Bisu" : "Suara";
+          },
+
+          playTone(freq, endFreq, duration, type, volume, delay) {
+            if (this.muted || !this.unlocked || !this.ctx) return;
+            try {
+              const now = this.ctx.currentTime + (delay || 0);
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = type || "sine";
+              osc.frequency.setValueAtTime(freq, now);
+              if (endFreq && endFreq !== freq) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+              }
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(volume || 0.12, now + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + duration + 0.02);
+            } catch (_) {
+              // Abaikan error audio context pada browser yang membatasi
+            }
+          },
+
+          playJump() {
+            this.playTone(280, 580, 0.16, "triangle", 0.14);
+          },
+
+          playCoin() {
+            this.playTone(660, 880, 0.08, "sine", 0.14, 0);
+            this.playTone(990, 1320, 0.14, "sine", 0.12, 0.07);
+          },
+
+          playLand() {
+            this.playTone(150, 75, 0.07, "triangle", 0.07);
+          },
+
+          playHurt() {
+            this.playTone(300, 110, 0.28, "sawtooth", 0.12);
+          },
+
+          playWin() {
+            this.playTone(523.25, 523.25, 0.12, "triangle", 0.13, 0);
+            this.playTone(659.25, 659.25, 0.12, "triangle", 0.13, 0.11);
+            this.playTone(783.99, 783.99, 0.14, "triangle", 0.13, 0.22);
+            this.playTone(1046.5, 1046.5, 0.3, "triangle", 0.15, 0.34);
+          },
+
+          playClick() {
+            this.playTone(440, 520, 0.05, "sine", 0.08);
+          },
+
+          playPortal() {
+            this.playTone(260, 880, 0.35, "sawtooth", 0.11, 0);
+            this.playTone(520, 1180, 0.3, "sine", 0.12, 0.08);
+          },
+
+          playShoot(laneIdx) {
+            const freqs = [330, 392, 494, 587];
+            const f = freqs[laneIdx] || 440;
+            this.playTone(f, f * 1.45, 0.14, "triangle", 0.14, 0);
+          },
+
+          playBossHit() {
+            this.playTone(220, 95, 0.16, "square", 0.11, 0);
+          },
+
+          playMiss() {
+            this.playTone(170, 120, 0.11, "sawtooth", 0.08, 0);
+          },
+        };
+
+        /* =========================================================
+           4. SISTEM INPUT (Keyboard + Pointer Events Multi-Touch)
+        ========================================================= */
+        const Input = {
+          keys: {
+            left: false,
+            right: false,
+            up: false,
+            down: false,
+            jumpHeld: false,
+          },
+          touch: {
+            left: false,
+            right: false,
+            jumpHeld: false,
+            mazeLeft: false,
+            mazeRight: false,
+            mazeUp: false,
+            mazeDown: false,
+          },
+          jumpQueued: false,
+          activePointers: new Map(),
+
+          isLeft() {
+            return this.keys.left || this.touch.left;
+          },
+
+          isRight() {
+            return this.keys.right || this.touch.right;
+          },
+
+          resetAll() {
+            this.keys.left = false;
+            this.keys.right = false;
+            this.keys.up = false;
+            this.keys.down = false;
+            this.keys.jumpHeld = false;
+            this.touch.left = false;
+            this.touch.right = false;
+            this.touch.jumpHeld = false;
+            this.touch.mazeLeft = false;
+            this.touch.mazeRight = false;
+            this.touch.mazeUp = false;
+            this.touch.mazeDown = false;
+            this.jumpQueued = false;
+            this.activePointers.clear();
+            touchLeftBtn.classList.remove("active");
+            touchRightBtn.classList.remove("active");
+            touchJumpBtn.classList.remove("active");
+            mazeLeftBtn.classList.remove("active");
+            mazeRightBtn.classList.remove("active");
+            mazeUpBtn.classList.remove("active");
+            mazeDownBtn.classList.remove("active");
+            for (let i = 0; i < bossLaneBtns.length; i++) {
+              bossLaneBtns[i].classList.remove("active");
+            }
+          },
+
+          setMazeAction(actionName, pressed) {
+            this.touch[actionName] = pressed;
+            if (pressed) {
+              if (actionName === "mazeLeft") queueMazeDirection(-1, 0);
+              else if (actionName === "mazeRight") queueMazeDirection(1, 0);
+              else if (actionName === "mazeUp") queueMazeDirection(0, -1);
+              else if (actionName === "mazeDown") queueMazeDirection(0, 1);
+            }
+          },
+
+          bindTouchButton(btn, actionName) {
+            const setActionState = (pressed) => {
+              if (actionName === "jump") {
+                if (pressed && !this.touch.jumpHeld) {
+                  this.jumpQueued = true;
+                }
+                this.touch.jumpHeld = pressed;
+              } else if (actionName.startsWith("maze")) {
+                this.setMazeAction(actionName, pressed);
+              } else {
+                this.touch[actionName] = pressed;
+              }
+              btn.classList.toggle("active", pressed);
+            };
+
+            const releasePointer = (e) => {
+              if (this.activePointers.get(e.pointerId) === actionName) {
+                this.activePointers.delete(e.pointerId);
+              }
+              let stillHeld = false;
+              for (const act of this.activePointers.values()) {
+                if (act === actionName) {
+                  stillHeld = true;
+                  break;
+                }
+              }
+              if (!stillHeld) {
+                setActionState(false);
+              }
+            };
+
+            btn.addEventListener("pointerdown", (e) => {
+              e.preventDefault();
+              SoundSystem.unlock();
+              try {
+                btn.setPointerCapture(e.pointerId);
+              } catch (_) {}
+              this.activePointers.set(e.pointerId, actionName);
+              setActionState(true);
+            });
+
+            btn.addEventListener("pointerup", (e) => {
+              e.preventDefault();
+              releasePointer(e);
+            });
+
+            btn.addEventListener("pointercancel", (e) => {
+              releasePointer(e);
+            });
+
+            btn.addEventListener("lostpointercapture", (e) => {
+              releasePointer(e);
+            });
+
+            btn.addEventListener("contextmenu", (e) => e.preventDefault());
+          },
+
+          bindBossLaneButtons() {
+            for (let i = 0; i < bossLaneBtns.length; i++) {
+              const btn = bossLaneBtns[i];
+              const lane = Number(btn.getAttribute("data-lane"));
+              btn.addEventListener("pointerdown", (e) => {
+                e.preventDefault();
+                SoundSystem.unlock();
+                if (state.current !== GAME_STATES.BOSS_FIGHT) return;
+                btn.classList.add("active");
+                shootBossLane(lane);
+              });
+              const clearActive = () => btn.classList.remove("active");
+              btn.addEventListener("pointerup", clearActive);
+              btn.addEventListener("pointercancel", clearActive);
+              btn.addEventListener("pointerleave", clearActive);
+              btn.addEventListener("contextmenu", (e) => e.preventDefault());
+            }
+          },
+
+          releaseGlobalPointer(pointerId) {
+            const actionName = this.activePointers.get(pointerId);
+            if (!actionName) return;
+            this.activePointers.delete(pointerId);
+            let stillHeld = false;
+            for (const act of this.activePointers.values()) {
+              if (act === actionName) {
+                stillHeld = true;
+                break;
+              }
+            }
+            if (!stillHeld) {
+              if (actionName === "jump") {
+                this.touch.jumpHeld = false;
+                touchJumpBtn.classList.remove("active");
+              } else if (actionName === "left") {
+                this.touch.left = false;
+                touchLeftBtn.classList.remove("active");
+              } else if (actionName === "right") {
+                this.touch.right = false;
+                touchRightBtn.classList.remove("active");
+              } else if (actionName === "mazeLeft") {
+                this.touch.mazeLeft = false;
+                mazeLeftBtn.classList.remove("active");
+              } else if (actionName === "mazeRight") {
+                this.touch.mazeRight = false;
+                mazeRightBtn.classList.remove("active");
+              } else if (actionName === "mazeUp") {
+                this.touch.mazeUp = false;
+                mazeUpBtn.classList.remove("active");
+              } else if (actionName === "mazeDown") {
+                this.touch.mazeDown = false;
+                mazeDownBtn.classList.remove("active");
+              }
+            }
+          },
+
+          init() {
+            this.bindTouchButton(touchLeftBtn, "left");
+            this.bindTouchButton(touchRightBtn, "right");
+            this.bindTouchButton(touchJumpBtn, "jump");
+            this.bindTouchButton(mazeLeftBtn, "mazeLeft");
+            this.bindTouchButton(mazeRightBtn, "mazeRight");
+            this.bindTouchButton(mazeUpBtn, "mazeUp");
+            this.bindTouchButton(mazeDownBtn, "mazeDown");
+            this.bindBossLaneButtons();
+
+            window.addEventListener("pointerup", (e) => {
+              this.releaseGlobalPointer(e.pointerId);
+            });
+            window.addEventListener("pointercancel", (e) => {
+              this.releaseGlobalPointer(e.pointerId);
+            });
+
+            window.addEventListener("keydown", (e) => {
+              if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", " "].includes(e.key) || e.code === "Space") {
+                if (
+                  state.current === GAME_STATES.PLAYING ||
+                  state.current === GAME_STATES.LEVEL2_MAZE ||
+                  state.current === GAME_STATES.BOSS_FIGHT ||
+                  state.current === GAME_STATES.BOSS2_FIGHT
+                ) {
+                  e.preventDefault();
+                }
+              }
+
+              SoundSystem.unlock();
+
+              if (e.key === "Escape") {
+                if (
+                  state.current === GAME_STATES.PLAYING ||
+                  state.current === GAME_STATES.BOSS_FIGHT ||
+                  state.current === GAME_STATES.LEVEL2_MAZE ||
+                  state.current === GAME_STATES.BOSS2_FIGHT
+                ) {
+                  state.resumeState = state.current;
+                  setGameState(GAME_STATES.PAUSED);
+                } else if (state.current === GAME_STATES.PAUSED) {
+                  setGameState(state.resumeState || GAME_STATES.PLAYING);
+                } else if (state.current === GAME_STATES.INSTRUCTIONS) {
+                  setGameState(GAME_STATES.TITLE);
+                }
+                return;
+              }
+
+              if (state.current === GAME_STATES.BOSS_FIGHT) {
+                const k = e.key.toLowerCase();
+                const laneMap = { a: 0, s: 1, d: 2, f: 3 };
+                if (k in laneMap) {
+                  e.preventDefault();
+                  if (!e.repeat) {
+                    const laneIdx = laneMap[k];
+                    if (bossLaneBtns[laneIdx]) bossLaneBtns[laneIdx].classList.add("active");
+                    shootBossLane(laneIdx);
+                  }
+                  return;
+                }
+              }
+
+              if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+                this.keys.left = true;
+                if (state.current === GAME_STATES.LEVEL2_MAZE) queueMazeDirection(-1, 0);
+              }
+              if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+                this.keys.right = true;
+                if (state.current === GAME_STATES.LEVEL2_MAZE) queueMazeDirection(1, 0);
+              }
+              if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+                this.keys.up = true;
+                if (state.current === GAME_STATES.LEVEL2_MAZE) {
+                  queueMazeDirection(0, -1);
+                } else {
+                  if (!this.keys.jumpHeld) {
+                    this.jumpQueued = true;
+                  }
+                  this.keys.jumpHeld = true;
+                }
+              }
+              if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+                this.keys.down = true;
+                if (state.current === GAME_STATES.LEVEL2_MAZE) queueMazeDirection(0, 1);
+              }
+              if (e.code === "Space" || e.key === " ") {
+                if (!this.keys.jumpHeld) {
+                  this.jumpQueued = true;
+                }
+                this.keys.jumpHeld = true;
+              }
+            });
+
+            window.addEventListener("keyup", (e) => {
+              const k = e.key.toLowerCase();
+              const laneMap = { a: 0, s: 1, d: 2, f: 3 };
+              if (k in laneMap && bossLaneBtns[laneMap[k]]) {
+                bossLaneBtns[laneMap[k]].classList.remove("active");
+              }
+
+              if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+                this.keys.left = false;
+              }
+              if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+                this.keys.right = false;
+              }
+              if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+                this.keys.up = false;
+                this.keys.jumpHeld = false;
+              }
+              if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+                this.keys.down = false;
+              }
+              if (e.code === "Space" || e.key === " ") {
+                this.keys.jumpHeld = false;
+              }
+            });
+
+            window.addEventListener("blur", () => {
+              this.resetAll();
+            });
+
+            document.addEventListener("visibilitychange", () => {
+              if (document.hidden) {
+                this.resetAll();
+              }
+            });
+          },
+        };
+
+        /* =========================================================
+           5. DESAIN DUNIA 1 (Platform Tanah, Rumput, Batu, Koin)
+        ========================================================= */
+        const LEVEL_PLATFORMS = [
+          // Zona 1: Awal Petualangan (Ground Aman & Tangga Rumput)
+          { x: 0, y: 405, w: 520, h: 260, type: "grass" },
+          { x: 260, y: 330, w: 120, h: 28, type: "stone" },
+          { x: 430, y: 270, w: 130, h: 28, type: "stone" },
+
+          // Jurang 1 (110px) -> Daratan Rumput 2
+          { x: 630, y: 405, w: 460, h: 260, type: "grass" },
+          { x: 760, y: 318, w: 140, h: 28, type: "grass" },
+          { x: 960, y: 250, w: 130, h: 28, type: "stone" },
+
+          // Zona 2: Jembatan Batu Bertingkat
+          { x: 1190, y: 375, w: 150, h: 290, type: "stone" },
+          { x: 1430, y: 330, w: 140, h: 28, type: "stone" },
+          { x: 1650, y: 275, w: 150, h: 28, type: "grass" },
+          { x: 1880, y: 345, w: 160, h: 320, type: "grass" },
+
+          // Zona 3: Lembah Logika & Jalur Atas-Bawah
+          { x: 2140, y: 405, w: 520, h: 260, type: "grass" },
+          { x: 2220, y: 315, w: 120, h: 28, type: "stone" },
+          { x: 2395, y: 240, w: 150, h: 28, type: "grass" },
+          { x: 2595, y: 310, w: 120, h: 28, type: "stone" },
+
+          // Zona 4: Batu Loncatan Hutan
+          { x: 2765, y: 385, w: 140, h: 280, type: "stone" },
+          { x: 2995, y: 335, w: 130, h: 28, type: "grass" },
+          { x: 3205, y: 275, w: 145, h: 28, type: "stone" },
+          { x: 3425, y: 345, w: 155, h: 320, type: "grass" },
+
+          // Zona Akhir: Puncak Gerbang Dunia 1
+          { x: 3670, y: 405, w: 530, h: 260, type: "grass" },
+          { x: 3740, y: 325, w: 110, h: 28, type: "stone" },
+        ];
+
+        const LEVEL_COINS_TEMPLATE = [
+          // Zona 1
+          { x: 220, y: 365 },
+          { x: 320, y: 290 },
+          { x: 495, y: 230 },
+          { x: 575, y: 290 },
+          // Zona 2
+          { x: 700, y: 365 },
+          { x: 830, y: 278 },
+          { x: 1025, y: 210 },
+          { x: 1265, y: 335 },
+          { x: 1500, y: 290 },
+          { x: 1725, y: 235 },
+          { x: 1960, y: 305 },
+          // Zona 3
+          { x: 2280, y: 275 },
+          { x: 2470, y: 200 },
+          { x: 2655, y: 270 },
+          { x: 2470, y: 365 },
+          // Zona 4
+          { x: 2835, y: 345 },
+          { x: 3060, y: 295 },
+          { x: 3277, y: 235 },
+          { x: 3500, y: 305 },
+          // Zona Akhir
+          { x: 3795, y: 285 },
+          { x: 3895, y: 365 },
+        ];
+
+        const LEVEL_SIGNS = [
+          { x: 130, y: 405, title: "Dunia 1", sub: "Bersihkan Bug" },
+          { x: 1915, y: 345, title: "Pola Lompat", sub: "Terus Maju!" },
+          { x: 2300, y: 405, title: "Lembah Logika", sub: "Pilih Jalur" },
+          { x: 3720, y: 405, title: "Portal Raja", sub: "Siap Tempur!" },
+        ];
+
+        const GOAL_GATE = {
+          x: 3985,
+          y: 298,
+          w: 92,
+          h: 106,
+        };
+
+        // Pohon & Semak Latar Belakang Dunia
+        const FOREST_TREES = [];
+        for (let tx = 60; tx < CONFIG.WORLD_WIDTH; tx += 195) {
+          FOREST_TREES.push({
+            x: tx + ((tx * 37) % 55),
+            scale: 0.8 + ((tx * 13) % 5) * 0.08,
+            variant: (tx / 195) % 3 | 0,
+          });
+        }
+
+        const CLOUDS = [
+          { x: 120, y: 78, s: 1.05, speed: 12 },
+          { x: 320, y: -120, s: 0.95, speed: 10 },
+          { x: 460, y: 122, s: 0.85, speed: 9 },
+          { x: 840, y: 68, s: 1.2, speed: 14 },
+          { x: 1080, y: -90, s: 1.05, speed: 11 },
+          { x: 1260, y: 112, s: 0.9, speed: 10 },
+          { x: 1680, y: 80, s: 1.1, speed: 13 },
+          { x: 2100, y: 128, s: 0.8, speed: 8 },
+        ];
+
+        /* =========================================================
+           6. STATE GAME & KARAKTER PENJELAJAH
+        ========================================================= */
+        const state = {
+          current: GAME_STATES.TITLE,
+          activeLevel: 1,
+          resumeState: GAME_STATES.PLAYING,
+          portalEnterTimer: 0,
+          portalEnterDuration: 0.85,
+          score: 0,
+          lives: CONFIG.INITIAL_LIVES,
+          time: 0,
+          cameraX: 0,
+          coins: [],
+          particles: [],
+          floatingTexts: [],
+          viewport: {
+            cssW: window.innerWidth,
+            cssH: window.innerHeight,
+            dpr: 1,
+            scale: 1,
+            viewWorldW: 960,
+            viewWorldH: 540,
+            worldOriginY: 0,
+          },
+        };
+
+        /* =========================================================
+           6B. STATE BOSS BATTLE (Tembakan Gitar Hero Huruf A-S-D-F)
+        ========================================================= */
+        const BOSS_LETTERS = ["A", "S", "D", "F"];
+        const BOSS_LANE_COLORS = ["#EF4444", "#F59E0B", "#22C55E", "#38BDF8"];
+
+        const bossBattle = {
+          bossHp: 14,
+          bossMaxHp: 14,
+          introTimer: 0,
+          introDuration: 3.4,
+          lastCountdownTick: 4,
+          bossHitFlash: 0,
+          playerHitFlash: 0,
+          bossShake: 0,
+          combo: 0,
+          notes: [],
+          nextNoteId: 1,
+          spawnTimer: 0.75,
+          lastLane: -1,
+          projectiles: [],
+          laneFlash: [0, 0, 0, 0],
+          feedbackText: "",
+          feedbackColor: "#FDE047",
+          feedbackTimer: 0,
+          defeatedTimer: -1,
+        };
+
+        function initBossBattle() {
+          bossBattle.bossHp = bossBattle.bossMaxHp;
+          bossBattle.introTimer = bossBattle.introDuration;
+          bossBattle.lastCountdownTick = 4;
+          bossBattle.bossHitFlash = 0;
+          bossBattle.playerHitFlash = 0;
+          bossBattle.bossShake = 0;
+          bossBattle.combo = 0;
+          bossBattle.notes = [];
+          bossBattle.spawnTimer = 0.55;
+          bossBattle.lastLane = -1;
+          bossBattle.projectiles = [];
+          bossBattle.laneFlash = [0, 0, 0, 0];
+          bossBattle.feedbackText = "";
+          bossBattle.feedbackColor = "#38BDF8";
+          bossBattle.feedbackTimer = 0;
+          bossBattle.defeatedTimer = -1;
+        }
+
+        const player = {
+          x: 72,
+          y: 340,
+          w: 30,
+          h: 44,
+          vx: 0,
+          vy: 0,
+          facing: 1, // 1 = kanan, -1 = kiri
+          onGround: false,
+          wasOnGround: false,
+          coyoteTimer: 0,
+          jumpBufferTimer: 0,
+          walkCycle: 0,
+          squashX: 1,
+          squashY: 1,
+          invulnTimer: 0,
+          blinkTimer: 2.5,
+          isBlinking: false,
+        };
+
+        function resetPlayerPosition() {
+          player.x = 72;
+          player.y = 340;
+          player.vx = 0;
+          player.vy = 0;
+          player.facing = 1;
+          player.onGround = false;
+          player.wasOnGround = false;
+          player.coyoteTimer = 0;
+          player.jumpBufferTimer = 0;
+          player.squashX = 1;
+          player.squashY = 1;
+          player.invulnTimer = 1.2;
+          state.cameraX = 0;
+        }
+
+        /* =========================================================
+           6C. STATE DUNIA 2: LABIRIN PAC-MAN VIRUS KOMPUTER & BOSS 2
+        ========================================================= */
+        const MAZE_COLS = 15;
+        const MAZE_ROWS = 11;
+        // Labirin 15x11 tanpa jalan buntu (setiap sel terbuka punya >=2 jalan keluar)
+        const MAZE_MAP = [
+          [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          [1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+          [1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1],
+          [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+          [1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1],
+          [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+          [1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1],
+          [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+          [1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1],
+          [1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+          [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        ];
+
+        const MAZE_VIRUS_COLORS = ["#EF4444", "#A855F7", "#F97316", "#EC4899", "#F43F5E", "#EAB308"];
+        const MAZE_PORTAL_TILE = { col: 7, row: 5 };
+
+        const mazeState = {
+          player: {
+            x: 1.5,
+            y: 5.5,
+            dx: 0,
+            dy: 0,
+            queuedDx: 0,
+            queuedDy: 0,
+            facing: 1,
+            speed: 4.7,
+            walkTimer: 0,
+          },
+          viruses: [],
+          totalViruses: 6,
+          caughtCount: 0,
+          portalOpen: false,
+          portalOpenTimer: 0,
+          bannerText: "KEJAR SEMUA VIRUS KOMPUTER!",
+          bannerTimer: 2.6,
+          effects: [],
+        };
+
+        function isMazeWalkable(col, row) {
+          if (col < 0 || col >= MAZE_COLS || row < 0 || row >= MAZE_ROWS) return false;
+          return MAZE_MAP[row][col] === 0;
+        }
+
+        function queueMazeDirection(dx, dy) {
+          mazeState.player.queuedDx = dx;
+          mazeState.player.queuedDy = dy;
+          if (dx !== 0) {
+            mazeState.player.facing = dx;
+          }
+        }
+
+        function initLevel2Maze() {
+          mazeState.player.x = 1.5;
+          mazeState.player.y = 5.5;
+          mazeState.player.dx = 0;
+          mazeState.player.dy = 0;
+          mazeState.player.queuedDx = 0;
+          mazeState.player.queuedDy = 0;
+          mazeState.player.facing = 1;
+          mazeState.player.walkTimer = 0;
+
+          const spawns = [
+            { col: 13, row: 1, dx: -1, dy: 0 },
+            { col: 13, row: 9, dx: -1, dy: 0 },
+            { col: 7, row: 1, dx: 1, dy: 0 },
+            { col: 7, row: 9, dx: -1, dy: 0 },
+            { col: 11, row: 5, dx: 0, dy: -1 },
+            { col: 4, row: 3, dx: 0, dy: 1 },
+          ];
+
+          mazeState.viruses = spawns.map((sp, idx) => ({
+            id: idx,
+            x: sp.col + 0.5,
+            y: sp.row + 0.5,
+            dx: sp.dx,
+            dy: sp.dy,
+            speed: 3.15 + (idx % 3) * 0.22,
+            color: MAZE_VIRUS_COLORS[idx % MAZE_VIRUS_COLORS.length],
+            caught: false,
+            lastDecisionTile: sp.col + "," + sp.row,
+            bobOffset: idx * 1.1,
+          }));
+
+          mazeState.totalViruses = mazeState.viruses.length;
+          mazeState.caughtCount = 0;
+          mazeState.portalOpen = false;
+          mazeState.portalOpenTimer = 0;
+          mazeState.bannerText = "KEJAR 6 VIRUS UNTUK BUKA PORTAL!";
+          mazeState.bannerTimer = 2.8;
+          mazeState.effects = [];
+        }
+
+        const HARDWARE_TYPES = [
+          { key: "CPU", label: "CPU", color: "#38BDF8" },
+          { key: "MONITOR", label: "MONITOR", color: "#60A5FA" },
+          { key: "KEYBOARD", label: "KEYBOARD", color: "#A7F3D0" },
+          { key: "MOUSE", label: "MOUSE", color: "#FDE047" },
+          { key: "RAM", label: "RAM", color: "#4ADE80" },
+        ];
+
+        const boss2Battle = {
+          bossHp: 12,
+          bossMaxHp: 12,
+          bossXNorm: 0.5,
+          bossDir: 1,
+          introTimer: 0,
+          introDuration: 3.4,
+          lastCountdownTick: 4,
+          playerXNorm: 0.5,
+          playerFacing: 1,
+          walkCycle: 0,
+          bossHitFlash: 0,
+          playerHitFlash: 0,
+          bossShake: 0,
+          items: [],
+          nextItemId: 1,
+          spawnTimer: 0.65,
+          lastWasVirus: false,
+          projectiles: [],
+          caughtHardwareCount: 0,
+          wrongCatchCount: 0,
+          feedbackText: "",
+          feedbackColor: "#4ADE80",
+          feedbackTimer: 0,
+          defeatedTimer: -1,
+        };
+
+        function initBoss2Battle() {
+          boss2Battle.bossHp = boss2Battle.bossMaxHp;
+          boss2Battle.bossXNorm = 0.5;
+          boss2Battle.bossDir = 1;
+          boss2Battle.introTimer = boss2Battle.introDuration;
+          boss2Battle.lastCountdownTick = 4;
+          boss2Battle.playerXNorm = 0.5;
+          boss2Battle.playerFacing = 1;
+          boss2Battle.walkCycle = 0;
+          boss2Battle.bossHitFlash = 0;
+          boss2Battle.playerHitFlash = 0;
+          boss2Battle.bossShake = 0;
+          boss2Battle.items = [];
+          boss2Battle.spawnTimer = 0.45;
+          boss2Battle.lastWasVirus = false;
+          boss2Battle.projectiles = [];
+          boss2Battle.caughtHardwareCount = 0;
+          boss2Battle.wrongCatchCount = 0;
+          boss2Battle.feedbackText = "";
+          boss2Battle.feedbackColor = "#4ADE80";
+          boss2Battle.feedbackTimer = 0;
+          boss2Battle.defeatedTimer = -1;
+        }
+
+        function resetGame() {
+          state.activeLevel = 1;
+          state.score = 0;
+          state.lives = CONFIG.INITIAL_LIVES;
+          state.resumeState = GAME_STATES.PLAYING;
+          state.portalEnterTimer = 0;
+          state.particles = [];
+          state.floatingTexts = [];
+          state.coins = LEVEL_COINS_TEMPLATE.map((c, idx) => ({
+            id: idx,
+            x: c.x,
+            y: c.y,
+            r: 14,
+            collected: false,
+            bobOffset: idx * 0.7,
+          }));
+          resetPlayerPosition();
+          Input.resetAll();
+          updateHUD();
+        }
+
+        function startLevel2(keepScore) {
+          state.activeLevel = 2;
+          if (!keepScore) {
+            state.score = 0;
+            state.lives = CONFIG.INITIAL_LIVES;
+          } else {
+            state.lives = Math.max(CONFIG.INITIAL_LIVES, state.lives);
+          }
+          state.portalEnterTimer = 0;
+          state.particles = [];
+          state.floatingTexts = [];
+          initLevel2Maze();
+          state.resumeState = GAME_STATES.LEVEL2_MAZE;
+          Input.resetAll();
+          updateHUD();
+          setGameState(GAME_STATES.LEVEL2_MAZE);
+        }
+
+        /* =========================================================
+           7. HUD & PERPINDAHAN LAYAR (UI State Machine)
+        ========================================================= */
+        function updateHUD() {
+          hudScoreEl.textContent = String(state.score);
+          hudLivesTextEl.textContent = String(state.lives);
+
+          hudHeartsEl.innerHTML = "";
+          for (let i = 0; i < CONFIG.INITIAL_LIVES; i++) {
+            const lost = i >= state.lives;
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("class", "heart-icon" + (lost ? " lost" : ""));
+            svg.setAttribute("aria-hidden", "true");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute(
+              "d",
+              "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+            );
+            path.setAttribute("fill", lost ? "#94a3b8" : "#ef4444");
+            path.setAttribute("stroke", "#ffffff");
+            path.setAttribute("stroke-width", "1.4");
+            svg.appendChild(path);
+            hudHeartsEl.appendChild(svg);
+          }
+        }
+
+        function updateLevelHUDLabel(targetState) {
+          if (targetState === GAME_STATES.BOSS_FIGHT) {
+            hudLevelEl.textContent = "Dunia 1 · Raja Bug";
+          } else if (targetState === GAME_STATES.PLAYING || targetState === GAME_STATES.PORTAL_ENTER) {
+            hudLevelEl.textContent = "Dunia 1";
+          } else if (targetState === GAME_STATES.LEVEL2_MAZE || targetState === GAME_STATES.PORTAL_ENTER_LVL2) {
+            if (mazeState.portalOpen) {
+              hudLevelEl.textContent = "Dunia 2 · Masuk Portal!";
+            } else {
+              const remain = Math.max(0, mazeState.totalViruses - mazeState.caughtCount);
+              hudLevelEl.textContent = "Dunia 2 · Virus: " + remain + "/" + mazeState.totalViruses;
+            }
+          } else if (targetState === GAME_STATES.BOSS2_FIGHT) {
+            hudLevelEl.textContent = "Dunia 2 · Raja Malware";
+          }
+        }
+
+        function setGameState(nextState) {
+          state.current = nextState;
+
+          titleScreen.classList.toggle("hidden", nextState !== GAME_STATES.TITLE);
+          instructionsScreen.classList.toggle("hidden", nextState !== GAME_STATES.INSTRUCTIONS);
+          pauseScreen.classList.toggle("hidden", nextState !== GAME_STATES.PAUSED);
+          gameoverScreen.classList.toggle("hidden", nextState !== GAME_STATES.GAME_OVER);
+          victoryScreen.classList.toggle("hidden", nextState !== GAME_STATES.VICTORY);
+
+          const showPlayUI =
+            nextState === GAME_STATES.PLAYING ||
+            nextState === GAME_STATES.PORTAL_ENTER ||
+            nextState === GAME_STATES.BOSS_FIGHT ||
+            nextState === GAME_STATES.LEVEL2_MAZE ||
+            nextState === GAME_STATES.PORTAL_ENTER_LVL2 ||
+            nextState === GAME_STATES.BOSS2_FIGHT ||
+            nextState === GAME_STATES.PAUSED ||
+            nextState === GAME_STATES.GAME_OVER ||
+            nextState === GAME_STATES.VICTORY;
+
+          hudEl.classList.toggle("hidden", !showPlayUI);
+
+          const showTouchMove = nextState === GAME_STATES.PLAYING || nextState === GAME_STATES.BOSS2_FIGHT;
+          touchControlsEl.classList.toggle("hidden", !showTouchMove);
+          touchJumpBtn.classList.toggle("hidden", nextState === GAME_STATES.BOSS2_FIGHT);
+
+          bossControlsEl.classList.toggle("hidden", nextState !== GAME_STATES.BOSS_FIGHT);
+          mazeControlsEl.classList.toggle("hidden", nextState !== GAME_STATES.LEVEL2_MAZE);
+
+          updateLevelHUDLabel(nextState);
+
+          if (
+            nextState !== GAME_STATES.PLAYING &&
+            nextState !== GAME_STATES.BOSS_FIGHT &&
+            nextState !== GAME_STATES.LEVEL2_MAZE &&
+            nextState !== GAME_STATES.BOSS2_FIGHT
+          ) {
+            Input.resetAll();
+          }
+
+          if (nextState === GAME_STATES.GAME_OVER) {
+            goScoreEl.textContent = String(state.score);
+            if (state.activeLevel === 2) {
+              goStatLblEl.textContent = "Virus Ditangkap";
+              goCoinsEl.textContent = mazeState.caughtCount + " / " + mazeState.totalViruses;
+            } else {
+              goStatLblEl.textContent = "Bug Dibersihkan";
+              const collectedCount = state.coins.filter((c) => c.collected).length;
+              goCoinsEl.textContent = collectedCount + " / " + state.coins.length;
+            }
+          }
+
+          if (nextState === GAME_STATES.VICTORY) {
+            winScoreEl.textContent = String(state.score);
+            if (state.activeLevel === 2) {
+              winKickerEl.textContent = "RAJA MALWARE DIKALAHKAN!";
+              winTitleEl.textContent = "Dunia 2 Selesai!";
+              winSubtitleEl.textContent =
+                "Hebat Penjelajah! Semua virus labirin bersih & perangkat komputer terselamatkan.";
+              winStatLblEl.textContent = "Perangkat Tertangkap";
+              winCoinsEl.textContent =
+                boss2Battle.caughtHardwareCount + " (Salah: " + boss2Battle.wrongCatchCount + ")";
+              btnWinNext.classList.add("hidden");
+            } else {
+              winKickerEl.textContent = "RAJA BUG DIKALAHKAN!";
+              winTitleEl.textContent = "Dunia 1 Selesai!";
+              winSubtitleEl.textContent = "Selamat Penjelajah, langit Dunia Logika kembali bersih dari bug!";
+              winStatLblEl.textContent = "Bug Dibersihkan";
+              const collectedCount = state.coins.filter((c) => c.collected).length;
+              winCoinsEl.textContent = collectedCount + " / " + state.coins.length;
+              btnWinNext.classList.remove("hidden");
+            }
+          }
+
+          updatePortraitHint();
+        }
+
+        function updatePortraitHint() {
+          const isPortraitPhone =
+            (state.current === GAME_STATES.PLAYING || state.current === GAME_STATES.LEVEL2_MAZE) &&
+            window.innerWidth < 600 &&
+            window.innerHeight > window.innerWidth * 1.2;
+          portraitHintEl.classList.toggle("visible", isPortraitPhone);
+        }
+
+        /* =========================================================
+           8. RESPONSIVE VIEWPORT & SCALING
+        ========================================================= */
+        function resizeCanvas() {
+          const cssW = window.innerWidth;
+          const cssH = window.innerHeight;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          canvas.width = Math.floor(cssW * dpr);
+          canvas.height = Math.floor(cssH * dpr);
+
+          // Pilih skala agar orientasi Portrait & Landscape sama-sama nyaman
+          const scale = Math.min(cssH / CONFIG.VIRTUAL_HEIGHT, cssW / CONFIG.MIN_VIRTUAL_WIDTH);
+          const viewWorldW = cssW / scale;
+          const viewWorldH = cssH / scale;
+
+          // Sisakan ruang aman di bagian bawah agar tombol sentuh tidak menutupi karakter
+          const isPortrait = cssH > cssW;
+          const bottomControlReservePx = isPortrait ? 98 : 82;
+          const desiredGroundBottomScreenY = cssH - bottomControlReservePx;
+          // Tanah dasar berada di y = 405; kita jaga agar y = 445 berada di atas control bar
+          const worldOriginY = desiredGroundBottomScreenY - 445 * scale;
+
+          state.viewport.cssW = cssW;
+          state.viewport.cssH = cssH;
+          state.viewport.dpr = dpr;
+          state.viewport.scale = scale;
+          state.viewport.viewWorldW = viewWorldW;
+          state.viewport.viewWorldH = viewWorldH;
+          state.viewport.worldOriginY = worldOriginY;
+
+          updatePortraitHint();
+        }
+
+        /* =========================================================
+           9. PARTIKEL & EFEK VISUAL
+        ========================================================= */
+        function spawnParticles(x, y, color, count, speedScale) {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const spd = (40 + Math.random() * 110) * (speedScale || 1);
+            state.particles.push({
+              x: x,
+              y: y,
+              vx: Math.cos(angle) * spd,
+              vy: Math.sin(angle) * spd - 45,
+              life: 0.35 + Math.random() * 0.25,
+              maxLife: 0.6,
+              size: 3 + Math.random() * 4,
+              color: color,
+            });
+          }
+        }
+
+        function spawnFloatingText(x, y, text, color) {
+          state.floatingTexts.push({
+            x: x,
+            y: y,
+            text: text,
+            color: color || "#fef08a",
+            life: 0.75,
+            maxLife: 0.75,
+          });
+        }
+
+        /* =========================================================
+           10. DETEKSI TABRAKAN & FISIKA (Collision System)
+        ========================================================= */
+        function aabbOverlap(a, b) {
+          return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        }
+
+        function resolveHorizontalCollisions() {
+          for (let i = 0; i < LEVEL_PLATFORMS.length; i++) {
+            const p = LEVEL_PLATFORMS[i];
+            if (aabbOverlap(player, p)) {
+              if (player.vx > 0) {
+                player.x = p.x - player.w;
+                player.vx = 0;
+              } else if (player.vx < 0) {
+                player.x = p.x + p.w;
+                player.vx = 0;
+              }
+            }
+          }
+        }
+
+        function resolveVerticalCollisions() {
+          player.onGround = false;
+          for (let i = 0; i < LEVEL_PLATFORMS.length; i++) {
+            const p = LEVEL_PLATFORMS[i];
+            if (aabbOverlap(player, p)) {
+              if (player.vy > 0) {
+                player.y = p.y - player.h;
+                if (!player.wasOnGround && player.vy > 220) {
+                  player.squashX = 1.22;
+                  player.squashY = 0.78;
+                  spawnParticles(player.x + player.w / 2, player.y + player.h, "#d9f99d", 5, 0.55);
+                  SoundSystem.playLand();
+                }
+                player.vy = 0;
+                player.onGround = true;
+              } else if (player.vy < 0) {
+                player.y = p.y + p.h;
+                player.vy = 0;
+              }
+            }
+          }
+        }
+
+        function checkCoinCollisions() {
+          const px = player.x + player.w / 2;
+          const py = player.y + player.h / 2;
+          for (let i = 0; i < state.coins.length; i++) {
+            const c = state.coins[i];
+            if (c.collected) continue;
+            const dx = px - c.x;
+            const dy = py - c.y;
+            const hitDist = c.r + 16;
+            if (dx * dx + dy * dy <= hitDist * hitDist) {
+              c.collected = true;
+              state.score += CONFIG.COIN_SCORE;
+              updateHUD();
+              SoundSystem.playCoin();
+              spawnParticles(c.x, c.y, "#38bdf8", 10, 0.9);
+              spawnFloatingText(c.x, c.y - 14, "+" + CONFIG.COIN_SCORE + " BUG!", "#fde047");
+            }
+          }
+        }
+
+        function checkGoalCollision() {
+          if (aabbOverlap(player, GOAL_GATE)) {
+            SoundSystem.playPortal();
+            spawnParticles(GOAL_GATE.x + GOAL_GATE.w / 2, GOAL_GATE.y + GOAL_GATE.h / 2, "#38bdf8", 28, 1.4);
+            state.portalEnterTimer = state.portalEnterDuration;
+            player.vx = 0;
+            player.vy = 0;
+            setGameState(GAME_STATES.PORTAL_ENTER);
+          }
+        }
+
+        /* =========================================================
+           10B. LOGIKA BOSS BATTLE (Tembakan Huruf Gitar Hero)
+        ========================================================= */
+        function shootBossLane(laneIdx) {
+          if (state.current !== GAME_STATES.BOSS_FIGHT || bossBattle.defeatedTimer >= 0) return;
+
+          bossBattle.laneFlash[laneIdx] = 0.16;
+
+          // Saat animasi persiapan (countdown), tombol boleh ditekan untuk latihan tanpa penalti
+          if (bossBattle.introTimer > 0) {
+            SoundSystem.playClick();
+            return;
+          }
+
+          // Cari huruf terdekat di jalur ini dalam zona target (yNorm sekitar 1.0)
+          let targetNote = null;
+          let bestDist = 999;
+          for (let i = 0; i < bossBattle.notes.length; i++) {
+            const n = bossBattle.notes[i];
+            if (n.lane === laneIdx && !n.hit && !n.missed) {
+              const dist = Math.abs(n.yNorm - 1.0);
+              if (dist <= 0.24 && dist < bestDist) {
+                bestDist = dist;
+                targetNote = n;
+              }
+            }
+          }
+
+          if (targetNote) {
+            targetNote.hit = true;
+            bossBattle.combo += 1;
+            const isPerfect = bestDist <= 0.11;
+            const pts = (isPerfect ? 30 : 20) + Math.min(20, bossBattle.combo * 2);
+            state.score += pts;
+            updateHUD();
+
+            SoundSystem.playShoot(laneIdx);
+            bossBattle.feedbackText = (isPerfect ? "SEMPURNA! +" : "TEPAT! +") + pts;
+            bossBattle.feedbackColor = isPerfect ? "#4ADE80" : "#FDE047";
+            bossBattle.feedbackTimer = 0.75;
+
+            // Tembak peluru huruf dari Penjelajah ke Raja Bug
+            bossBattle.projectiles.push({
+              fromPlayer: true,
+              progress: 0,
+              color: BOSS_LANE_COLORS[laneIdx],
+              letter: BOSS_LETTERS[laneIdx],
+            });
+
+            bossBattle.bossHp = Math.max(0, bossBattle.bossHp - 1);
+            bossBattle.bossHitFlash = 0.18;
+            bossBattle.bossShake = 0.22;
+            SoundSystem.playBossHit();
+
+            if (bossBattle.bossHp <= 0) {
+              bossBattle.defeatedTimer = 0.75;
+              bossBattle.feedbackText = "RAJA BUG KALAH!";
+              bossBattle.feedbackColor = "#4ADE80";
+              bossBattle.feedbackTimer = 1.0;
+              SoundSystem.playWin();
+            }
+          } else {
+            bossBattle.combo = 0;
+            SoundSystem.playMiss();
+            bossBattle.feedbackText = "KOSONG!";
+            bossBattle.feedbackColor = "#94A3B8";
+            bossBattle.feedbackTimer = 0.45;
+          }
+        }
+
+        function updateBossBattle(dt) {
+          if (bossBattle.bossHitFlash > 0) bossBattle.bossHitFlash = Math.max(0, bossBattle.bossHitFlash - dt);
+          if (bossBattle.playerHitFlash > 0) bossBattle.playerHitFlash = Math.max(0, bossBattle.playerHitFlash - dt);
+          if (bossBattle.bossShake > 0) bossBattle.bossShake = Math.max(0, bossBattle.bossShake - dt);
+          if (bossBattle.feedbackTimer > 0) bossBattle.feedbackTimer = Math.max(0, bossBattle.feedbackTimer - dt);
+
+          for (let i = 0; i < 4; i++) {
+            if (bossBattle.laneFlash[i] > 0) {
+              bossBattle.laneFlash[i] = Math.max(0, bossBattle.laneFlash[i] - dt);
+            }
+          }
+
+          // Update proyektil tembakan
+          for (let i = bossBattle.projectiles.length - 1; i >= 0; i--) {
+            const pr = bossBattle.projectiles[i];
+            pr.progress += dt * 5.2;
+            if (pr.progress >= 1) {
+              bossBattle.projectiles.splice(i, 1);
+            }
+          }
+
+          // Jika masih fase animasi masuk & hitung mundur persiapan siswa
+          if (bossBattle.introTimer > 0) {
+            bossBattle.introTimer = Math.max(0, bossBattle.introTimer - dt);
+
+            const countVal = Math.ceil(bossBattle.introTimer);
+            if (countVal >= 1 && countVal <= 3 && countVal < bossBattle.lastCountdownTick) {
+              bossBattle.lastCountdownTick = countVal;
+              SoundSystem.playTone(520, 620, 0.09, "triangle", 0.11, 0);
+            }
+
+            if (bossBattle.introTimer === 0) {
+              SoundSystem.playShoot(3);
+              bossBattle.feedbackText = "SERANG!";
+              bossBattle.feedbackColor = "#4ADE80";
+              bossBattle.feedbackTimer = 0.7;
+            }
+            return;
+          }
+
+          // Jika Raja sudah dikalahkan, tunggu animasi sebentar lalu Victory
+          if (bossBattle.defeatedTimer >= 0) {
+            bossBattle.defeatedTimer -= dt;
+            if (bossBattle.defeatedTimer <= 0) {
+              setGameState(GAME_STATES.VICTORY);
+            }
+            return;
+          }
+
+          // Spawn not huruf baru dari atas highway
+          bossBattle.spawnTimer -= dt;
+          if (bossBattle.spawnTimer <= 0) {
+            let lane = Math.floor(Math.random() * 4);
+            if (lane === bossBattle.lastLane && Math.random() < 0.65) {
+              lane = (lane + 1 + Math.floor(Math.random() * 3)) % 4;
+            }
+            bossBattle.lastLane = lane;
+            bossBattle.notes.push({
+              id: bossBattle.nextNoteId++,
+              lane: lane,
+              letter: BOSS_LETTERS[lane],
+              yNorm: -0.06,
+              hit: false,
+              missed: false,
+            });
+            const hpRatio = bossBattle.bossHp / bossBattle.bossMaxHp;
+            bossBattle.spawnTimer = 0.64 + hpRatio * 0.34;
+          }
+
+          // Gerakkan huruf turun menuju garis target (yNorm = 1.0)
+          const noteSpeed = 0.52 + (1 - bossBattle.bossHp / bossBattle.bossMaxHp) * 0.16;
+          for (let i = bossBattle.notes.length - 1; i >= 0; i--) {
+            const n = bossBattle.notes[i];
+            if (n.hit) {
+              bossBattle.notes.splice(i, 1);
+              continue;
+            }
+            n.yNorm += noteSpeed * dt;
+
+            // Terlewat di bawah garis tembak -> Raja menyerang Penjelajah!
+            if (!n.missed && n.yNorm > 1.15) {
+              n.missed = true;
+              bossBattle.combo = 0;
+              bossBattle.playerHitFlash = 0.35;
+              bossBattle.feedbackText = "TERLEWAT! -1 NYAWA";
+              bossBattle.feedbackColor = "#F87171";
+              bossBattle.feedbackTimer = 0.85;
+              bossBattle.projectiles.push({
+                fromPlayer: false,
+                progress: 0,
+                color: "#EF4444",
+                letter: "BUG",
+              });
+
+              state.lives -= 1;
+              updateHUD();
+              SoundSystem.playHurt();
+
+              if (state.lives <= 0) {
+                setGameState(GAME_STATES.GAME_OVER);
+                return;
+              }
+            }
+
+            if (n.yNorm > 1.32) {
+              bossBattle.notes.splice(i, 1);
+            }
+          }
+        }
+
+        /* =========================================================
+           10C. LOGIKA DUNIA 2 (LABIRIN PAC-MAN VIRUS & BOSS TANGKAP PERANGKAT)
+        ========================================================= */
+        function moveGridEntity(ent, step, allowReverse) {
+          let remaining = step;
+          while (remaining > 0.0001) {
+            const col = Math.floor(ent.x);
+            const row = Math.floor(ent.y);
+            const cx = col + 0.5;
+            const cy = row + 0.5;
+            const distToCenter = Math.hypot(ent.x - cx, ent.y - cy);
+
+            // Jika punya antrean belok (dari pemain) dan bisa langsung balik arah
+            if (allowReverse && (ent.queuedDx !== 0 || ent.queuedDy !== 0)) {
+              if (ent.queuedDx === -ent.dx && ent.queuedDy === -ent.dy && (ent.dx !== 0 || ent.dy !== 0)) {
+                ent.dx = ent.queuedDx;
+                ent.dy = ent.queuedDy;
+              }
+            }
+
+            // Jika diam atau tepat di pusat sel, cek arah antrean / arah lurus
+            if (distToCenter <= 0.06) {
+              if (ent.queuedDx !== 0 || ent.queuedDy !== 0) {
+                if (isMazeWalkable(col + ent.queuedDx, row + ent.queuedDy)) {
+                  ent.x = cx;
+                  ent.y = cy;
+                  ent.dx = ent.queuedDx;
+                  ent.dy = ent.queuedDy;
+                }
+              }
+              if (ent.dx !== 0 || ent.dy !== 0) {
+                if (!isMazeWalkable(col + ent.dx, row + ent.dy)) {
+                  ent.x = cx;
+                  ent.y = cy;
+                  ent.dx = 0;
+                  ent.dy = 0;
+                  break;
+                }
+              } else {
+                break;
+              }
+            }
+
+            if (ent.dx === 0 && ent.dy === 0) break;
+
+            // Jarak ke pusat sel berikutnya di depan
+            let nextBoundaryDist = remaining;
+            if (ent.dx > 0 && ent.x < cx) nextBoundaryDist = cx - ent.x;
+            else if (ent.dx < 0 && ent.x > cx) nextBoundaryDist = ent.x - cx;
+            else if (ent.dy > 0 && ent.y < cy) nextBoundaryDist = cy - ent.y;
+            else if (ent.dy < 0 && ent.y > cy) nextBoundaryDist = ent.y - cy;
+            else {
+              // Sudah melewati pusat sel; cek apakah sel depan dinding
+              if (!isMazeWalkable(col + ent.dx, row + ent.dy)) {
+                ent.x = cx;
+                ent.y = cy;
+                ent.dx = 0;
+                ent.dy = 0;
+                break;
+              }
+            }
+
+            const moveDist = Math.min(remaining, Math.max(0.01, nextBoundaryDist));
+            ent.x += ent.dx * moveDist;
+            ent.y += ent.dy * moveDist;
+            remaining -= moveDist;
+          }
+        }
+
+        function updateMaze(dt) {
+          if (mazeState.bannerTimer > 0) {
+            mazeState.bannerTimer = Math.max(0, mazeState.bannerTimer - dt);
+          }
+
+          // Jika tombol arah sedang ditahan terus, pastikan queuedDir tetap terisi
+          if (Input.keys.left || Input.touch.mazeLeft) queueMazeDirection(-1, 0);
+          else if (Input.keys.right || Input.touch.mazeRight) queueMazeDirection(1, 0);
+          else if (Input.keys.up || Input.touch.mazeUp) queueMazeDirection(0, -1);
+          else if (Input.keys.down || Input.touch.mazeDown) queueMazeDirection(0, 1);
+
+          const p = mazeState.player;
+          const prevX = p.x;
+          const prevY = p.y;
+          moveGridEntity(p, p.speed * dt, true);
+          if (Math.hypot(p.x - prevX, p.y - prevY) > 0.001) {
+            p.walkTimer += dt * 14;
+          }
+          if (p.dx !== 0) {
+            p.facing = p.dx;
+          }
+
+          // Update efek partikel teks di labirin
+          for (let i = mazeState.effects.length - 1; i >= 0; i--) {
+            const ef = mazeState.effects[i];
+            ef.life -= dt;
+            ef.y -= dt * 0.7;
+            if (ef.life <= 0) {
+              mazeState.effects.splice(i, 1);
+            }
+          }
+
+          // Update seluruh Virus Komputer yang berlarian menjauhi Penjelajah
+          const dirs = [
+            { dx: 1, dy: 0 },
+            { dx: -1, dy: 0 },
+            { dx: 0, dy: 1 },
+            { dx: 0, dy: -1 },
+          ];
+
+          for (let i = 0; i < mazeState.viruses.length; i++) {
+            const v = mazeState.viruses[i];
+            if (v.caught) continue;
+
+            const vCol = Math.floor(v.x);
+            const vRow = Math.floor(v.y);
+            const vCx = vCol + 0.5;
+            const vCy = vRow + 0.5;
+            const distCenter = Math.hypot(v.x - vCx, v.y - vCy);
+            const tileKey = vCol + "," + vRow;
+
+            // Ambil keputusan arah saat mencapai persimpangan / pusat sel baru
+            if (distCenter <= 0.1 && v.lastDecisionTile !== tileKey) {
+              v.x = vCx;
+              v.y = vCy;
+              v.lastDecisionTile = tileKey;
+
+              const validDirs = [];
+              for (let d = 0; d < dirs.length; d++) {
+                const cand = dirs[d];
+                if (!isMazeWalkable(vCol + cand.dx, vRow + cand.dy)) continue;
+                if (cand.dx === -v.dx && cand.dy === -v.dy) continue;
+                validDirs.push(cand);
+              }
+
+              const choices =
+                validDirs.length > 0
+                  ? validDirs
+                  : dirs.filter((cand) => isMazeWalkable(vCol + cand.dx, vRow + cand.dy));
+
+              if (choices.length > 0) {
+                // Hitung skor pelarian: lebih jauh dari pemain + sedikit variasi acak agar lari ke mana-mana
+                let bestChoice = choices[0];
+                let bestScore = -9999;
+                for (let cIdx = 0; cIdx < choices.length; cIdx++) {
+                  const ch = choices[cIdx];
+                  const nx = vCol + 0.5 + ch.dx;
+                  const ny = vRow + 0.5 + ch.dy;
+                  const distFromPlayer = Math.hypot(nx - p.x, ny - p.y);
+                  const wanderJitter = Math.random() * 2.6;
+                  const totalScore = distFromPlayer + wanderJitter;
+                  if (totalScore > bestScore) {
+                    bestScore = totalScore;
+                    bestChoice = ch;
+                  }
+                }
+                v.dx = bestChoice.dx;
+                v.dy = bestChoice.dy;
+              }
+            }
+
+            // Gerakkan virus
+            const nextStep = v.speed * dt;
+            const nextCol = Math.floor(v.x + v.dx * (nextStep + 0.45));
+            const nextRow = Math.floor(v.y + v.dy * (nextStep + 0.45));
+            if (isMazeWalkable(nextCol, nextRow)) {
+              v.x += v.dx * nextStep;
+              v.y += v.dy * nextStep;
+            } else {
+              v.x = vCx;
+              v.y = vCy;
+              v.lastDecisionTile = "";
+            }
+
+            // Cek apakah Penjelajah berhasil menangkap Virus!
+            const catchDist = Math.hypot(p.x - v.x, p.y - v.y);
+            if (catchDist < 0.62) {
+              v.caught = true;
+              mazeState.caughtCount += 1;
+              state.score += 25;
+              updateHUD();
+              updateLevelHUDLabel(GAME_STATES.LEVEL2_MAZE);
+              SoundSystem.playCoin();
+
+              mazeState.effects.push({
+                x: v.x,
+                y: v.y - 0.2,
+                text: "+25 VIRUS!",
+                color: "#FDE047",
+                life: 0.85,
+              });
+
+              if (mazeState.caughtCount >= mazeState.totalViruses) {
+                mazeState.portalOpen = true;
+                mazeState.portalOpenTimer = 0;
+                mazeState.bannerText = "PORTAL BIRU TERBUKA! MASUK KE TENGAH!";
+                mazeState.bannerTimer = 3.5;
+                SoundSystem.playPortal();
+                updateLevelHUDLabel(GAME_STATES.LEVEL2_MAZE);
+              }
+            }
+          }
+
+          // Jika Portal Biru sudah terbuka, animasikan dan cek sentuhan masuk
+          if (mazeState.portalOpen) {
+            mazeState.portalOpenTimer += dt;
+            const portalDist = Math.hypot(
+              p.x - (MAZE_PORTAL_TILE.col + 0.5),
+              p.y - (MAZE_PORTAL_TILE.row + 0.5)
+            );
+            if (portalDist < 0.62) {
+              SoundSystem.playPortal();
+              state.portalEnterTimer = state.portalEnterDuration;
+              setGameState(GAME_STATES.PORTAL_ENTER_LVL2);
+            }
+          }
+        }
+
+        function updateBoss2Battle(dt) {
+          if (boss2Battle.bossHitFlash > 0) boss2Battle.bossHitFlash = Math.max(0, boss2Battle.bossHitFlash - dt);
+          if (boss2Battle.playerHitFlash > 0) boss2Battle.playerHitFlash = Math.max(0, boss2Battle.playerHitFlash - dt);
+          if (boss2Battle.bossShake > 0) boss2Battle.bossShake = Math.max(0, boss2Battle.bossShake - dt);
+          if (boss2Battle.feedbackTimer > 0) boss2Battle.feedbackTimer = Math.max(0, boss2Battle.feedbackTimer - dt);
+
+          // Gerak Raja Malware di atas panggung
+          boss2Battle.bossXNorm += boss2Battle.bossDir * dt * (boss2Battle.introTimer > 0 ? 0.14 : 0.34);
+          if (boss2Battle.bossXNorm > 0.86) {
+            boss2Battle.bossXNorm = 0.86;
+            boss2Battle.bossDir = -1;
+          } else if (boss2Battle.bossXNorm < 0.14) {
+            boss2Battle.bossXNorm = 0.14;
+            boss2Battle.bossDir = 1;
+          }
+
+          // Gerak Penjelajah (Kiri/Kanan) menangkap item di bawah
+          let moveDir = 0;
+          if (Input.isLeft()) moveDir -= 1;
+          if (Input.isRight()) moveDir += 1;
+          if (moveDir !== 0) {
+            boss2Battle.playerFacing = moveDir;
+            boss2Battle.playerXNorm = Math.max(
+              0.08,
+              Math.min(0.92, boss2Battle.playerXNorm + moveDir * dt * 0.78)
+            );
+            boss2Battle.walkCycle += dt * 15;
+          }
+
+          // Update proyektil serangan balik ke Raja Malware
+          for (let i = boss2Battle.projectiles.length - 1; i >= 0; i--) {
+            const pr = boss2Battle.projectiles[i];
+            pr.progress += dt * 4.8;
+            if (pr.progress >= 1) {
+              boss2Battle.projectiles.splice(i, 1);
+            }
+          }
+
+          // Animasi persiapan 3-2-1 sebelum barang mulai dijatuhkan
+          if (boss2Battle.introTimer > 0) {
+            boss2Battle.introTimer = Math.max(0, boss2Battle.introTimer - dt);
+            const countVal = Math.ceil(boss2Battle.introTimer);
+            if (countVal >= 1 && countVal <= 3 && countVal < boss2Battle.lastCountdownTick) {
+              boss2Battle.lastCountdownTick = countVal;
+              SoundSystem.playTone(520, 620, 0.09, "triangle", 0.11, 0);
+            }
+            if (boss2Battle.introTimer === 0) {
+              SoundSystem.playShoot(3);
+              boss2Battle.feedbackText = "TANGKAP PERANGKAT!";
+              boss2Battle.feedbackColor = "#4ADE80";
+              boss2Battle.feedbackTimer = 0.8;
+            }
+            return;
+          }
+
+          // Animasi kekalahan Raja Malware -> Victory Dunia 2
+          if (boss2Battle.defeatedTimer >= 0) {
+            boss2Battle.defeatedTimer -= dt;
+            if (boss2Battle.defeatedTimer <= 0) {
+              setGameState(GAME_STATES.VICTORY);
+            }
+            return;
+          }
+
+          // Jatuhkan perangkat komputer atau virus dari atas
+          boss2Battle.spawnTimer -= dt;
+          if (boss2Battle.spawnTimer <= 0) {
+            let isVirus = Math.random() < 0.38;
+            if (boss2Battle.lastWasVirus && Math.random() < 0.55) {
+              isVirus = false;
+            }
+            boss2Battle.lastWasVirus = isVirus;
+
+            const hw = HARDWARE_TYPES[Math.floor(Math.random() * HARDWARE_TYPES.length)];
+            // Jatuh dari area sekitar boss atau posisi acak agar menyebar di seluruh layar
+            const spawnX =
+              Math.random() < 0.55
+                ? Math.max(0.08, Math.min(0.92, boss2Battle.bossXNorm + (Math.random() - 0.5) * 0.28))
+                : 0.09 + Math.random() * 0.82;
+
+            const hpFactor = 1 - boss2Battle.bossHp / boss2Battle.bossMaxHp;
+            boss2Battle.items.push({
+              id: boss2Battle.nextItemId++,
+              isVirus: isVirus,
+              hwType: hw,
+              xNorm: spawnX,
+              yNorm: 0.02,
+              speed: (isVirus ? 0.42 : 0.38) + Math.random() * 0.11 + hpFactor * 0.14,
+              wobbleOffset: Math.random() * Math.PI * 2,
+            });
+
+            boss2Battle.spawnTimer = 0.62 + (boss2Battle.bossHp / boss2Battle.bossMaxHp) * 0.28;
+          }
+
+          // Update item yang jatuh & cek tangkapan oleh Penjelajah
+          for (let i = boss2Battle.items.length - 1; i >= 0; i--) {
+            const it = boss2Battle.items[i];
+            it.yNorm += it.speed * dt;
+
+            // Zona tangkap di sekitar Penjelajah (yNorm sekitar 0.88 - 1.03)
+            const dx = Math.abs(it.xNorm - boss2Battle.playerXNorm);
+            if (it.yNorm >= 0.85 && it.yNorm <= 1.04 && dx <= 0.095) {
+              boss2Battle.items.splice(i, 1);
+
+              if (it.isVirus) {
+                // Salah tangkap virus -> kehilangan 1 poin!
+                state.score = Math.max(0, state.score - 1);
+                boss2Battle.wrongCatchCount += 1;
+                boss2Battle.playerHitFlash = 0.42;
+                boss2Battle.feedbackText = "VIRUS! -1 POIN!";
+                boss2Battle.feedbackColor = "#F87171";
+                boss2Battle.feedbackTimer = 0.85;
+                updateHUD();
+                SoundSystem.playHurt();
+              } else {
+                // Berhasil menangkap Perangkat Komputer -> serang Raja Malware!
+                state.score += 10;
+                boss2Battle.caughtHardwareCount += 1;
+                boss2Battle.bossHp = Math.max(0, boss2Battle.bossHp - 1);
+                boss2Battle.bossHitFlash = 0.18;
+                boss2Battle.bossShake = 0.22;
+                boss2Battle.feedbackText = it.hwType.label + " TERTANGKAP! +10";
+                boss2Battle.feedbackColor = "#4ADE80";
+                boss2Battle.feedbackTimer = 0.75;
+                updateHUD();
+                SoundSystem.playCoin();
+                SoundSystem.playBossHit();
+
+                boss2Battle.projectiles.push({
+                  startXNorm: boss2Battle.playerXNorm,
+                  endXNorm: boss2Battle.bossXNorm,
+                  progress: 0,
+                  color: it.hwType.color,
+                  label: it.hwType.label,
+                });
+
+                if (boss2Battle.bossHp <= 0) {
+                  boss2Battle.defeatedTimer = 0.75;
+                  boss2Battle.feedbackText = "RAJA MALWARE KALAH!";
+                  boss2Battle.feedbackColor = "#4ADE80";
+                  boss2Battle.feedbackTimer = 1.0;
+                  SoundSystem.playWin();
+                }
+              }
+              continue;
+            }
+
+            if (it.yNorm > 1.12) {
+              boss2Battle.items.splice(i, 1);
+            }
+          }
+        }
+
+        /* =========================================================
+           11. FUNGSI UPDATE (Logika Game & Delta Time)
+        ========================================================= */
+        function updateEffects(dt) {
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const pt = state.particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.vy += 480 * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) {
+              state.particles.splice(i, 1);
+            }
+          }
+
+          for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+            const ft = state.floatingTexts[i];
+            ft.y -= 36 * dt;
+            ft.life -= dt;
+            if (ft.life <= 0) {
+              state.floatingTexts.splice(i, 1);
+            }
+          }
+        }
+
+        function updateBackground(dt) {
+          state.time += dt;
+          for (let i = 0; i < CLOUDS.length; i++) {
+            const cl = CLOUDS[i];
+            cl.x += cl.speed * dt;
+            if (cl.x > 2500) {
+              cl.x = -180;
+            }
+          }
+        }
+
+        function update(dt) {
+          updateBackground(dt);
+
+          if (state.current === GAME_STATES.PORTAL_ENTER) {
+            state.portalEnterTimer = Math.max(0, state.portalEnterTimer - dt);
+            const portalCx = GOAL_GATE.x + GOAL_GATE.w / 2;
+            const portalCy = GOAL_GATE.y + GOAL_GATE.h / 2 + 4;
+            player.x += (portalCx - player.w / 2 - player.x) * Math.min(1, dt * 7);
+            player.y += (portalCy - player.h / 2 - player.y) * Math.min(1, dt * 7);
+            const ratio = state.portalEnterTimer / state.portalEnterDuration;
+            player.squashX = Math.max(0.15, ratio);
+            player.squashY = Math.max(0.15, ratio);
+            updateEffects(dt);
+
+            if (state.portalEnterTimer <= 0) {
+              if (state.lives < CONFIG.INITIAL_LIVES) {
+                state.lives += 1;
+                updateHUD();
+              }
+              initBossBattle();
+              state.resumeState = GAME_STATES.BOSS_FIGHT;
+              setGameState(GAME_STATES.BOSS_FIGHT);
+            }
+            return;
+          }
+
+          if (state.current === GAME_STATES.PORTAL_ENTER_LVL2) {
+            state.portalEnterTimer = Math.max(0, state.portalEnterTimer - dt);
+            mazeState.player.x +=
+              (MAZE_PORTAL_TILE.col + 0.5 - mazeState.player.x) * Math.min(1, dt * 8);
+            mazeState.player.y +=
+              (MAZE_PORTAL_TILE.row + 0.5 - mazeState.player.y) * Math.min(1, dt * 8);
+            if (state.portalEnterTimer <= 0) {
+              initBoss2Battle();
+              state.resumeState = GAME_STATES.BOSS2_FIGHT;
+              setGameState(GAME_STATES.BOSS2_FIGHT);
+            }
+            return;
+          }
+
+          if (state.current === GAME_STATES.LEVEL2_MAZE) {
+            updateMaze(dt);
+            return;
+          }
+
+          if (state.current === GAME_STATES.BOSS_FIGHT) {
+            updateBossBattle(dt);
+            return;
+          }
+
+          if (state.current === GAME_STATES.BOSS2_FIGHT) {
+            updateBoss2Battle(dt);
+            return;
+          }
+
+          if (state.current !== GAME_STATES.PLAYING) {
+            // Animasi idle lembut di halaman pembuka
+            if (state.current === GAME_STATES.TITLE || state.current === GAME_STATES.INSTRUCTIONS) {
+              player.blinkTimer -= dt;
+              if (player.blinkTimer <= 0) {
+                player.isBlinking = !player.isBlinking;
+                player.blinkTimer = player.isBlinking ? 0.14 : 2.2 + Math.random() * 2;
+              }
+            }
+            return;
+          }
+
+          // Timers
+          if (player.invulnTimer > 0) {
+            player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+          }
+
+          player.blinkTimer -= dt;
+          if (player.blinkTimer <= 0) {
+            player.isBlinking = !player.isBlinking;
+            player.blinkTimer = player.isBlinking ? 0.12 : 2.3 + Math.random() * 2.2;
+          }
+
+          // Input Gerakan Horizontal
+          let moveDir = 0;
+          if (Input.isLeft()) moveDir -= 1;
+          if (Input.isRight()) moveDir += 1;
+
+          const accel = player.onGround ? CONFIG.GROUND_ACCEL : CONFIG.AIR_ACCEL;
+          if (moveDir !== 0) {
+            player.facing = moveDir;
+            player.vx += moveDir * accel * dt;
+            if (player.vx > CONFIG.MOVE_SPEED) player.vx = CONFIG.MOVE_SPEED;
+            if (player.vx < -CONFIG.MOVE_SPEED) player.vx = -CONFIG.MOVE_SPEED;
+          } else {
+            const decel = CONFIG.FRICTION * dt;
+            if (Math.abs(player.vx) <= decel) {
+              player.vx = 0;
+            } else {
+              player.vx -= Math.sign(player.vx) * decel;
+            }
+          }
+
+          // Coyote time & Jump buffer
+          if (player.onGround) {
+            player.coyoteTimer = CONFIG.COYOTE_TIME;
+          } else {
+            player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+          }
+
+          if (Input.jumpQueued) {
+            player.jumpBufferTimer = CONFIG.JUMP_BUFFER_TIME;
+            Input.jumpQueued = false;
+          } else {
+            player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dt);
+          }
+
+          // Eksekusi Lompat
+          if (player.jumpBufferTimer > 0 && player.coyoteTimer > 0) {
+            player.vy = CONFIG.JUMP_VELOCITY;
+            player.onGround = false;
+            player.coyoteTimer = 0;
+            player.jumpBufferTimer = 0;
+            player.squashX = 0.8;
+            player.squashY = 1.24;
+            SoundSystem.playJump();
+            spawnParticles(player.x + player.w / 2, player.y + player.h, "#f8fafc", 5, 0.5);
+          }
+
+          // Variable jump height jika tombol lompat dilepas cepat
+          const jumpHeld = Input.keys.jumpHeld || Input.touch.jumpHeld;
+          if (!jumpHeld && player.vy < -220) {
+            player.vy += CONFIG.GRAVITY * 1.35 * dt;
+          }
+
+          // Gravitasi
+          player.vy = Math.min(CONFIG.MAX_FALL_SPEED, player.vy + CONFIG.GRAVITY * dt);
+
+          // Pindah Sumbu X lalu cek tabrakan
+          player.x += player.vx * dt;
+          if (player.x < 0) {
+            player.x = 0;
+            player.vx = 0;
+          }
+          if (player.x + player.w > CONFIG.WORLD_WIDTH) {
+            player.x = CONFIG.WORLD_WIDTH - player.w;
+            player.vx = 0;
+          }
+          resolveHorizontalCollisions();
+
+          // Pindah Sumbu Y lalu cek tabrakan
+          player.wasOnGround = player.onGround;
+          player.y += player.vy * dt;
+          resolveVerticalCollisions();
+
+          // Animasi jalan & squash-stretch kembali normal
+          if (player.onGround && Math.abs(player.vx) > 25) {
+            player.walkCycle += dt * (Math.abs(player.vx) / 28);
+          } else if (player.onGround) {
+            player.walkCycle = 0;
+          }
+
+          player.squashX += (1 - player.squashX) * Math.min(1, dt * 14);
+          player.squashY += (1 - player.squashY) * Math.min(1, dt * 14);
+
+          // Cek interaksi koin dan garis akhir
+          checkCoinCollisions();
+          checkGoalCollision();
+
+          // Cek jatuh dari arena
+          if (player.y > CONFIG.FALL_LIMIT_Y) {
+            state.lives -= 1;
+            updateHUD();
+            SoundSystem.playHurt();
+
+            if (state.lives <= 0) {
+              setGameState(GAME_STATES.GAME_OVER);
+            } else {
+              resetPlayerPosition();
+              spawnFloatingText(player.x + player.w / 2, player.y - 18, "Nyawa -1", "#fca5a5");
+            }
+          }
+
+          // Kamera mengikuti karakter ke kanan (dan mundur halus jika kembali ke kiri)
+          const targetCamX = player.x - state.viewport.viewWorldW * 0.36;
+          const maxCamX = Math.max(0, CONFIG.WORLD_WIDTH - state.viewport.viewWorldW);
+          const clampedTargetX = Math.max(0, Math.min(maxCamX, targetCamX));
+          state.cameraX += (clampedTargetX - state.cameraX) * Math.min(1, dt * 8.5);
+
+          updateEffects(dt);
+        }
+
+        /* =========================================================
+           12. FUNGSI RENDER (HTML5 Canvas 2D Kartun Hutan)
+        ========================================================= */
+        function drawSkyAndSun(w, h) {
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+          skyGrad.addColorStop(0, "#1D4ED8");
+          skyGrad.addColorStop(0.42, "#38BDF8");
+          skyGrad.addColorStop(1, "#E0F2FE");
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Efek Glitch Langit: garis scanline & potongan warna digital
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.045)";
+          for (let sy = 0; sy < h * 0.65; sy += 6) {
+            ctx.fillRect(0, sy, w, 2);
+          }
+
+          const glitchTick = Math.floor(state.time * 9);
+          const isBurst = glitchTick % 7 === 0 || glitchTick % 11 === 0;
+          const barCount = isBurst ? 9 : 4;
+          for (let i = 0; i < barCount; i++) {
+            const seed = (glitchTick * 73 + i * 197) % 1000;
+            const gx = ((seed * 13) % Math.max(100, Math.floor(w)));
+            const gy = 18 + ((seed * 7) % Math.max(80, Math.floor(h * 0.45)));
+            const gw = 44 + (seed % 110);
+            const gh = 4 + (seed % 8);
+            ctx.fillStyle =
+              i % 3 === 0
+                ? "rgba(34, 211, 238, 0.35)"
+                : i % 3 === 1
+                ? "rgba(244, 63, 94, 0.28)"
+                : "rgba(255, 255, 255, 0.38)";
+            ctx.fillRect(gx - 20, gy, gw, gh);
+          }
+
+          // Blok piksel glitch melayang di langit
+          for (let i = 0; i < 6; i++) {
+            const pSeed = (Math.floor(state.time * 4) * 41 + i * 89) % 500;
+            const px = (pSeed * 19) % Math.max(120, Math.floor(w));
+            const py = 24 + ((pSeed * 5) % Math.max(60, Math.floor(h * 0.38)));
+            ctx.fillStyle = i % 2 === 0 ? "rgba(56, 189, 248, 0.45)" : "rgba(168, 85, 247, 0.32)";
+            ctx.fillRect(px, py, 10, 10);
+          }
+          ctx.restore();
+
+          // Matahari kartun dengan sedikit chromatic glitch offset
+          const sunX = w * 0.84;
+          const sunY = Math.max(66, h * 0.16);
+          ctx.save();
+          if (isBurst) {
+            ctx.fillStyle = "rgba(34, 211, 238, 0.45)";
+            ctx.beginPath();
+            ctx.arc(sunX - 5, sunY, 34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "rgba(244, 63, 94, 0.42)";
+            ctx.beginPath();
+            ctx.arc(sunX + 5, sunY, 34, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "rgba(254, 240, 138, 0.28)";
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 58, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#FDE047";
+          ctx.strokeStyle = "#F59E0B";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawCloud(x, y, s) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(s, s);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.arc(24, -8, 26, 0, Math.PI * 2);
+          ctx.arc(52, 0, 20, 0, Math.PI * 2);
+          ctx.arc(24, 6, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawParallaxForest(viewW, viewH) {
+          const cam = state.cameraX;
+          const bgBottom = Math.max(viewH, 680);
+
+          // Awan bergerak
+          for (let i = 0; i < CLOUDS.length; i++) {
+            const cl = CLOUDS[i];
+            const cx = ((cl.x - cam * 0.12) % (viewW + 420));
+            const drawX = cx < -140 ? cx + viewW + 420 : cx;
+            drawCloud(drawX, cl.y, cl.s);
+          }
+
+          // Bukit jauh (Parallax 0.2)
+          ctx.fillStyle = "#86EFAC";
+          ctx.beginPath();
+          ctx.moveTo(0, bgBottom);
+          for (let x = -100; x <= viewW + 200; x += 220) {
+            const wx = x - ((cam * 0.2) % 440);
+            ctx.quadraticCurveTo(wx + 110, 225, wx + 220, 315);
+          }
+          ctx.lineTo(viewW + 200, bgBottom);
+          ctx.closePath();
+          ctx.fill();
+
+          // Bukit hutan tengah (Parallax 0.4)
+          ctx.fillStyle = "#4ADE80";
+          ctx.beginPath();
+          ctx.moveTo(0, bgBottom);
+          for (let x = -120; x <= viewW + 240; x += 180) {
+            const wx = x - ((cam * 0.4) % 360);
+            ctx.quadraticCurveTo(wx + 90, 275, wx + 180, 355);
+          }
+          ctx.lineTo(viewW + 240, bgBottom);
+          ctx.closePath();
+          ctx.fill();
+
+          // Siluet pepohonan jauh (Parallax 0.55)
+          for (let x = -80; x < viewW + 160; x += 110) {
+            const wx = x - ((cam * 0.55) % 220);
+            ctx.fillStyle = "#22C55E";
+            ctx.beginPath();
+            ctx.moveTo(wx + 28, 255);
+            ctx.lineTo(wx + 56, 360);
+            ctx.lineTo(wx, 360);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        function drawWorldTrees() {
+          for (let i = 0; i < FOREST_TREES.length; i++) {
+            const t = FOREST_TREES[i];
+            if (t.x < state.cameraX - 140 || t.x > state.cameraX + state.viewport.viewWorldW + 140) {
+              continue;
+            }
+            const baseY = 408;
+            ctx.save();
+            ctx.translate(t.x, baseY);
+            ctx.scale(t.scale, t.scale);
+
+            // Batang pohon
+            ctx.fillStyle = "#78350F";
+            ctx.strokeStyle = "#451A03";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(-11, -110, 22, 115, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // Dahan kecil
+            ctx.beginPath();
+            ctx.moveTo(0, -65);
+            ctx.lineTo(18, -82);
+            ctx.stroke();
+
+            // Tajuk daun kartun
+            const leafMain = t.variant === 0 ? "#16A34A" : t.variant === 1 ? "#15803D" : "#22C55E";
+            const leafHi = t.variant === 0 ? "#4ADE80" : "#86EFAC";
+
+            ctx.fillStyle = leafMain;
+            ctx.strokeStyle = "#14532D";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, -135, 36, 0, Math.PI * 2);
+            ctx.arc(-28, -112, 27, 0, Math.PI * 2);
+            ctx.arc(28, -112, 27, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Highlight daun
+            ctx.fillStyle = leafHi;
+            ctx.beginPath();
+            ctx.arc(-10, -146, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+          }
+        }
+
+        function drawSignposts() {
+          for (let i = 0; i < LEVEL_SIGNS.length; i++) {
+            const s = LEVEL_SIGNS[i];
+            if (s.x < state.cameraX - 120 || s.x > state.cameraX + state.viewport.viewWorldW + 120) {
+              continue;
+            }
+
+            ctx.save();
+            ctx.translate(s.x, s.y);
+
+            // Tiang kayu
+            ctx.fillStyle = "#78350F";
+            ctx.strokeStyle = "#451A03";
+            ctx.lineWidth = 2;
+            ctx.fillRect(-5, -58, 10, 58);
+            ctx.strokeRect(-5, -58, 10, 58);
+
+            // Papan kayu
+            ctx.fillStyle = "#FDE68A";
+            ctx.strokeStyle = "#78350F";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(-48, -94, 96, 42, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#451A03";
+            ctx.font = "800 11px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(s.title, 0, -76);
+            ctx.fillStyle = "#92400E";
+            ctx.font = "700 10px Trebuchet MS, sans-serif";
+            ctx.fillText(s.sub, 0, -61);
+
+            ctx.restore();
+          }
+        }
+
+        function drawPlatforms() {
+          for (let i = 0; i < LEVEL_PLATFORMS.length; i++) {
+            const p = LEVEL_PLATFORMS[i];
+            if (p.x + p.w < state.cameraX - 40 || p.x > state.cameraX + state.viewport.viewWorldW + 40) {
+              continue;
+            }
+
+            ctx.save();
+            if (p.type === "grass") {
+              // Badan Tanah
+              ctx.fillStyle = "#92400E";
+              ctx.strokeStyle = "#451A03";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.roundRect(p.x, p.y + 6, p.w, p.h - 6, 10);
+              ctx.fill();
+              ctx.stroke();
+
+              // Tekstur batu/tanah halus
+              ctx.fillStyle = "#78350F";
+              for (let bx = p.x + 18; bx < p.x + p.w - 20; bx += 46) {
+                ctx.beginPath();
+                ctx.ellipse(bx, p.y + 28, 9, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                if (p.h > 70) {
+                  ctx.beginPath();
+                  ctx.ellipse(bx + 18, p.y + 56, 11, 6, 0.2, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+
+              // Lapisan Rumput Atas
+              ctx.fillStyle = "#22C55E";
+              ctx.strokeStyle = "#14532D";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.roundRect(p.x - 2, p.y, p.w + 4, 16, 8);
+              ctx.fill();
+              ctx.stroke();
+
+              // Highlight Rumput
+              ctx.fillStyle = "#86EFAC";
+              ctx.beginPath();
+              ctx.roundRect(p.x + 6, p.y + 3, p.w - 12, 4, 2);
+              ctx.fill();
+
+              // Helai rumput kecil di atas
+              ctx.fillStyle = "#16A34A";
+              for (let gx = p.x + 16; gx < p.x + p.w - 16; gx += 38) {
+                ctx.beginPath();
+                ctx.moveTo(gx, p.y);
+                ctx.lineTo(gx + 4, p.y - 6);
+                ctx.lineTo(gx + 8, p.y);
+                ctx.fill();
+              }
+            } else {
+              // Platform Batu Kartun
+              ctx.fillStyle = "#64748B";
+              ctx.strokeStyle = "#1E293B";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.roundRect(p.x, p.y, p.w, p.h, 9);
+              ctx.fill();
+              ctx.stroke();
+
+              // Bevel batu atas
+              ctx.fillStyle = "#94A3B8";
+              ctx.beginPath();
+              ctx.roundRect(p.x + 4, p.y + 3, p.w - 8, 7, 4);
+              ctx.fill();
+
+              // Retakan batu halus
+              ctx.strokeStyle = "#334155";
+              ctx.lineWidth = 2;
+              for (let sx = p.x + 32; sx < p.x + p.w - 20; sx += 56) {
+                ctx.beginPath();
+                ctx.moveTo(sx, p.y + 12);
+                ctx.lineTo(sx - 6, p.y + 20);
+                ctx.stroke();
+              }
+
+              // Lumut hijau tipis di tepi batu
+              ctx.fillStyle = "#22C55E";
+              ctx.beginPath();
+              ctx.roundRect(p.x + 10, p.y - 1, Math.min(46, p.w * 0.4), 6, 3);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        function drawCoins() {
+          // Menggambar logo Serangga (Bug Komputer) sebagai item yang dikumpulkan
+          for (let i = 0; i < state.coins.length; i++) {
+            const c = state.coins[i];
+            if (c.collected) continue;
+            if (c.x < state.cameraX - 40 || c.x > state.cameraX + state.viewport.viewWorldW + 40) {
+              continue;
+            }
+
+            const bobY = Math.sin(state.time * 4.5 + c.bobOffset) * 4.5;
+            const legWiggle = Math.sin(state.time * 12 + c.bobOffset) * 2.2;
+
+            ctx.save();
+            ctx.translate(c.x, c.y + bobY);
+
+            // Aura cahaya cyber-bug
+            ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
+            ctx.beginPath();
+            ctx.arc(0, 0, 19, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 6 Kaki Serangga
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = "round";
+            for (let side = -1; side <= 1; side += 2) {
+              ctx.beginPath();
+              ctx.moveTo(side * 7, -3);
+              ctx.lineTo(side * 14, -7 + legWiggle * side);
+              ctx.moveTo(side * 8, 2);
+              ctx.lineTo(side * 15, 2 - legWiggle * side);
+              ctx.moveTo(side * 7, 7);
+              ctx.lineTo(side * 14, 11 + legWiggle * side);
+              ctx.stroke();
+            }
+
+            // Antena atas
+            ctx.strokeStyle = "#0284C7";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-3, -10);
+            ctx.lineTo(-7, -16);
+            ctx.moveTo(3, -10);
+            ctx.lineTo(7, -16);
+            ctx.stroke();
+            ctx.fillStyle = "#38BDF8";
+            ctx.beginPath();
+            ctx.arc(-7, -16, 2, 0, Math.PI * 2);
+            ctx.arc(7, -16, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Badan Serangga / Cangkang Bug
+            ctx.fillStyle = "#EF4444";
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 3, 9.5, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Garis tengah sayap & bintik digital
+            ctx.strokeStyle = "#7F1D1D";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(0, -4);
+            ctx.lineTo(0, 13);
+            ctx.stroke();
+
+            ctx.fillStyle = "#FEF08A";
+            ctx.beginPath();
+            ctx.arc(-4, 2, 2, 0, Math.PI * 2);
+            ctx.arc(4, 6, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kepala Serangga
+            ctx.fillStyle = "#1E293B";
+            ctx.strokeStyle = "#0F172A";
+            ctx.beginPath();
+            ctx.arc(0, -8, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Mata menyala
+            ctx.fillStyle = "#38BDF8";
+            ctx.beginPath();
+            ctx.arc(-2, -9, 1.4, 0, Math.PI * 2);
+            ctx.arc(2, -9, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+          }
+        }
+
+        function drawGoalGate() {
+          // Portal Lingkaran Listrik Berwarna Biru dengan Tengah Gelap
+          const g = GOAL_GATE;
+          if (g.x < state.cameraX - 140 || g.x > state.cameraX + state.viewport.viewWorldW + 140) {
+            return;
+          }
+
+          const cx = g.x + g.w / 2;
+          const cy = g.y + g.h / 2 + 4;
+          const radius = 44;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          // Halo listrik biru di luar portal
+          const glow = ctx.createRadialGradient(0, 0, radius * 0.45, 0, 0, radius + 20);
+          glow.addColorStop(0, "rgba(2, 6, 23, 0)");
+          glow.addColorStop(0.68, "rgba(14, 165, 233, 0.55)");
+          glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius + 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tengah portal gelap pekat
+          const voidGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, radius - 4);
+          voidGrad.addColorStop(0, "#020617");
+          voidGrad.addColorStop(0.7, "#090D1A");
+          voidGrad.addColorStop(1, "#0C4A6E");
+          ctx.fillStyle = voidGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius - 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Pusaran tipis di dalam bagian gelap
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, state.time * 3, state.time * 3 + Math.PI * 1.2);
+          ctx.stroke();
+
+          // Cincin listrik biru utama
+          ctx.strokeStyle = "#0EA5E9";
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#BAE6FD";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Kilatan petir biru mengelilingi lingkaran portal
+          ctx.strokeStyle = "#E0F2FE";
+          ctx.lineWidth = 2.2;
+          const arcCount = 8;
+          for (let i = 0; i < arcCount; i++) {
+            const baseA = (i / arcCount) * Math.PI * 2 + state.time * 2.4;
+            const jitter = Math.sin(state.time * 22 + i * 3.1) * 6;
+            const a1 = baseA;
+            const a2 = baseA + 0.35;
+            const xm = Math.cos((a1 + a2) / 2) * (radius + jitter);
+            const ym = Math.sin((a1 + a2) / 2) * (radius + jitter);
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * radius, Math.sin(a1) * radius);
+            ctx.lineTo(xm, ym);
+            ctx.lineTo(Math.cos(a2) * radius, Math.sin(a2) * radius);
+            ctx.stroke();
+          }
+
+          // Label Portal Raja
+          ctx.fillStyle = "#0F172A";
+          ctx.strokeStyle = "#38BDF8";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-44, -radius - 26, 88, 20, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#E0F2FE";
+          ctx.font = "800 10px Trebuchet MS, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("PORTAL RAJA", 0, -radius - 13);
+
+          ctx.restore();
+        }
+
+        function drawExplorer() {
+          // Berkedip sebentar saat invulnerable setelah respawn
+          if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 14) % 2 === 0) {
+            return;
+          }
+
+          const cx = player.x + player.w / 2;
+          const bottomY = player.y + player.h;
+
+          const isMoving = Math.abs(player.vx) > 20;
+          const swing = player.onGround
+            ? isMoving
+              ? Math.sin(player.walkCycle) * 7
+              : 0
+            : 5;
+          const idleBob = player.onGround && !isMoving ? Math.sin(state.time * 4) * 1.3 : 0;
+
+          ctx.save();
+          ctx.translate(cx, bottomY);
+          ctx.scale(player.facing * player.squashX, player.squashY);
+
+          // Bayangan lembut di tanah
+          if (player.onGround) {
+            ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 14, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+
+          // Kaki Belakang
+          ctx.fillStyle = "#1E3A8A";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-6 - swing * 0.7, -14, 7, 11, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          // Sepatu Belakang
+          ctx.fillStyle = "#78350F";
+          ctx.beginPath();
+          ctx.roundRect(-7 - swing * 0.7, -6, 10, 6, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          // Ransel Petualang (di punggung kiri)
+          ctx.fillStyle = "#0D9488";
+          ctx.strokeStyle = "#134E4A";
+          ctx.beginPath();
+          ctx.roundRect(-16, -32 + idleBob, 9, 17, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Badan / Rompi Petualang
+          ctx.fillStyle = "#F97316";
+          ctx.strokeStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.roundRect(-9, -31 + idleBob, 18, 18, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          // Kaki Depan
+          ctx.fillStyle = "#1D4ED8";
+          ctx.beginPath();
+          ctx.roundRect(-1 + swing * 0.7, -14, 7, 11, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          // Sepatu Depan
+          ctx.fillStyle = "#92400E";
+          ctx.beginPath();
+          ctx.roundRect(-1 + swing * 0.7, -6, 10, 6, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          // Tangan Depan
+          ctx.fillStyle = "#FDBA74";
+          ctx.strokeStyle = "#0F172A";
+          const armY = !player.onGround ? -30 : -26 + idleBob;
+          const armSwing = !player.onGround ? -4 : -swing * 0.6;
+          ctx.beginPath();
+          ctx.roundRect(1 + armSwing, armY, 6, 11, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          // Kepala
+          ctx.fillStyle = "#FED7AA";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(1, -39 + idleBob, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Mata
+          if (player.isBlinking) {
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(3, -39 + idleBob);
+            ctx.lineTo(8, -39 + idleBob);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#0F172A";
+            ctx.beginPath();
+            ctx.arc(6, -40 + idleBob, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath();
+            ctx.arc(6.7, -40.7 + idleBob, 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Senyum ceria
+          ctx.strokeStyle = "#9A3412";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(5, -36 + idleBob, 3.2, 0.1, Math.PI * 0.7);
+          ctx.stroke();
+
+          // Topi Penjelajah (Rimba Cap)
+          ctx.fillStyle = "#FACC15";
+          ctx.strokeStyle = "#78350F";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, -45 + idleBob, 11, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Lidah Topi
+          ctx.fillStyle = "#EAB308";
+          ctx.beginPath();
+          ctx.roundRect(-12, -46 + idleBob, 26, 4.5, 2.5);
+          ctx.fill();
+          ctx.stroke();
+
+          // Emblem kecil di topi
+          ctx.fillStyle = "#16A34A";
+          ctx.beginPath();
+          ctx.arc(3, -50 + idleBob, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        function drawEffects() {
+          for (let i = 0; i < state.particles.length; i++) {
+            const pt = state.particles[i];
+            const alpha = Math.max(0, pt.life / pt.maxLife);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          for (let i = 0; i < state.floatingTexts.length; i++) {
+            const ft = state.floatingTexts[i];
+            const alpha = Math.max(0, ft.life / ft.maxLife);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.font = "900 15px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 3.5;
+            ctx.strokeText(ft.text, ft.x, ft.y);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+          }
+        }
+
+        function drawBossCharacter(bx, by, scaleBoss) {
+          const shakeX = bossBattle.bossShake > 0 ? Math.sin(state.time * 65) * 6 : 0;
+          const hoverY = Math.sin(state.time * 3.5) * 6;
+          const flash = bossBattle.bossHitFlash > 0;
+
+          ctx.save();
+          ctx.translate(bx + shakeX, by + hoverY);
+          ctx.scale(scaleBoss, scaleBoss);
+
+          if (bossBattle.defeatedTimer >= 0) {
+            ctx.globalAlpha = Math.max(0.2, bossBattle.defeatedTimer / 0.75);
+          }
+
+          // Aura glitch di belakang Raja Bug
+          ctx.fillStyle = flash ? "rgba(255,255,255,0.5)" : "rgba(239, 68, 68, 0.22)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 56, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Sayap mekanik kiri/kanan
+          ctx.fillStyle = flash ? "#FFFFFF" : "#334155";
+          ctx.strokeStyle = "#38BDF8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(-42, -6, 22, 12, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(42, -6, 22, 12, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Kaki/capit Raja Bug
+          ctx.strokeStyle = "#F43F5E";
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = "round";
+          for (let s = -1; s <= 1; s += 2) {
+            ctx.beginPath();
+            ctx.moveTo(s * 24, 14);
+            ctx.lineTo(s * 44, 24);
+            ctx.moveTo(s * 20, 26);
+            ctx.lineTo(s * 36, 38);
+            ctx.stroke();
+          }
+
+          // Badan besar Raja Bug
+          ctx.fillStyle = flash ? "#FFFFFF" : "#991B1B";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, 6, 34, 38, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Pola sirkuit di perisai Raja
+          ctx.strokeStyle = "#FACC15";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(0, 38);
+          ctx.moveTo(-14, 10);
+          ctx.lineTo(14, 10);
+          ctx.stroke();
+
+          // Kepala & Visor Cyber
+          ctx.fillStyle = flash ? "#FFFFFF" : "#1E293B";
+          ctx.strokeStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.arc(0, -24, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#38BDF8";
+          ctx.beginPath();
+          ctx.roundRect(-14, -29, 28, 9, 4);
+          ctx.fill();
+
+          // Mahkota Raja Bug
+          ctx.fillStyle = "#FACC15";
+          ctx.strokeStyle = "#78350F";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-15, -40);
+          ctx.lineTo(-10, -54);
+          ctx.lineTo(-2, -44);
+          ctx.lineTo(0, -58);
+          ctx.lineTo(2, -44);
+          ctx.lineTo(10, -54);
+          ctx.lineTo(15, -40);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        function renderBossFight() {
+          const vp = state.viewport;
+          const w = vp.cssW;
+          const h = vp.cssH;
+          const isShort = h < 480;
+
+          ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // 1. Latar Ruang Portal Gelap & Efek Glitch
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+          bgGrad.addColorStop(0, "#020617");
+          bgGrad.addColorStop(0.55, "#0F172A");
+          bgGrad.addColorStop(1, "#1E1B4B");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Garis grid digital latar
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.1)";
+          ctx.lineWidth = 1;
+          for (let gx = 0; gx < w; gx += 42) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, h);
+            ctx.stroke();
+          }
+          for (let gy = 0; gy < h; gy += 42) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.lineTo(w, gy);
+            ctx.stroke();
+          }
+
+          // Area Stage Atas (Penjelajah vs Raja Bug)
+          const hudTop = isShort ? 52 : 62;
+          const ctrlHeight = isShort ? 68 : 82;
+          const highwayW = Math.min(w * 0.94, 500);
+          const highwayX = (w - highwayW) / 2;
+          const stageBottom = Math.max(hudTop + 108, h * (isShort ? 0.44 : 0.42));
+          const highwayTop = stageBottom + 8;
+          const highwayBottom = h - ctrlHeight - 6;
+          const strikeY = highwayBottom - 26;
+
+          // Lantai panggung pertarungan
+          ctx.fillStyle = "#1E293B";
+          ctx.strokeStyle = "#38BDF8";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(14, stageBottom - 16, w - 28, 16, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          // Hitung progres animasi masuk saat boss baru muncul
+          const isIntro = bossBattle.introTimer > 0;
+          const introProgress = isIntro ? 1 - bossBattle.introTimer / bossBattle.introDuration : 1;
+          const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+          // Posisi Penjelajah (Kiri) & Raja Bug (Kanan) dengan animasi masuk
+          const heroBaseX = Math.max(54, highwayX + 46);
+          const heroEnterOffset = isIntro ? (1 - easeOut(introProgress * 2.4)) * -95 : 0;
+          const heroX = heroBaseX + heroEnterOffset;
+          const heroY = stageBottom - 16;
+
+          const bossBaseX = Math.min(w - 64, highwayX + highwayW - 56);
+          const bossBaseY = (hudTop + stageBottom) * 0.54;
+          const bossEnterY = isIntro ? (1 - easeOut(introProgress * 2.0)) * -150 : 0;
+          const bossX = bossBaseX;
+          const bossY = bossBaseY + bossEnterY;
+
+          // Cincin teleport biru di kaki Penjelajah saat baru keluar portal
+          if (isIntro && introProgress < 0.55) {
+            const ringAlpha = Math.max(0, 1 - introProgress / 0.55);
+            ctx.save();
+            ctx.strokeStyle = "rgba(56, 189, 248, " + ringAlpha.toFixed(2) + ")";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(heroBaseX, heroY, 26 * (1 + introProgress), 8, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Gambar Penjelajah di mode Boss Fight
+          ctx.save();
+          ctx.translate(heroX, heroY);
+          const heroScale = isShort ? 1.0 : 1.25;
+          ctx.scale(heroScale, heroScale);
+          if (bossBattle.playerHitFlash > 0 && Math.floor(bossBattle.playerHitFlash * 20) % 2 === 0) {
+            ctx.globalAlpha = 0.45;
+          }
+          // Gunakan gambar explorer sederhana menghadap kanan
+          ctx.fillStyle = "#0D9488";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-15, -31, 9, 16, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#1D4ED8";
+          ctx.beginPath();
+          ctx.roundRect(-6, -13, 12, 13, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#F97316";
+          ctx.beginPath();
+          ctx.roundRect(-9, -31, 18, 18, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#FED7AA";
+          ctx.beginPath();
+          ctx.arc(1, -39, 10.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#FACC15";
+          ctx.beginPath();
+          ctx.arc(0, -45, 10.5, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Senjata Blaster Logika
+          ctx.fillStyle = "#38BDF8";
+          ctx.beginPath();
+          ctx.roundRect(7, -26, 16, 7, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Gambar Raja Bug & HP Bar Raja
+          const bossScale = isShort ? 0.68 : 0.88;
+          drawBossCharacter(bossX, bossY, bossScale);
+
+          // HP Bar Raja di atas Raja Bug (mengisi halus saat intro)
+          const hpBarW = Math.min(180, w * 0.4);
+          const hpBarX = Math.min(w - hpBarW - 14, Math.max(heroBaseX + 45, bossX - hpBarW / 2));
+          const hpBarY = hudTop + 6;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+          ctx.strokeStyle = "#F43F5E";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(hpBarX, hpBarY, hpBarW, 20, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          const hpRatio = Math.max(0, bossBattle.bossHp / bossBattle.bossMaxHp);
+          const displayedHpRatio = isIntro ? hpRatio * easeOut(introProgress * 1.5) : hpRatio;
+          if (displayedHpRatio > 0) {
+            ctx.fillStyle = "#EF4444";
+            ctx.beginPath();
+            ctx.roundRect(hpBarX + 3, hpBarY + 3, (hpBarW - 6) * displayedHpRatio, 14, 5);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "800 11px Trebuchet MS, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("RAJA BUG (" + bossBattle.bossHp + "/" + bossBattle.bossMaxHp + ")", hpBarX + hpBarW / 2, hpBarY + 14);
+
+          // Proyektil tembakan antar karakter
+          for (let i = 0; i < bossBattle.projectiles.length; i++) {
+            const pr = bossBattle.projectiles[i];
+            const t = pr.progress;
+            const startX = pr.fromPlayer ? heroX + 26 : bossX - 24;
+            const startY = pr.fromPlayer ? heroY - 26 : bossY;
+            const endX = pr.fromPlayer ? bossX - 18 : heroX + 6;
+            const endY = pr.fromPlayer ? bossY : heroY - 24;
+            const px = startX + (endX - startX) * t;
+            const py = startY + (endY - startY) * t;
+
+            ctx.save();
+            ctx.fillStyle = pr.color;
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "900 11px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(pr.letter, px, py + 0.5);
+            ctx.restore();
+          }
+
+          // 2. Jalur Guitar Hero Huruf (4 Lajur A-S-D-F)
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.strokeStyle = "#38BDF8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(highwayX, highwayTop, highwayW, highwayBottom - highwayTop, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          const colW = highwayW / 4;
+          for (let lane = 0; lane < 4; lane++) {
+            const lx = highwayX + lane * colW;
+            const cx = lx + colW / 2;
+
+            // Kilatan jalur saat ditekan
+            if (bossBattle.laneFlash[lane] > 0) {
+              ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+              ctx.fillRect(lx + 2, highwayTop + 2, colW - 4, highwayBottom - highwayTop - 4);
+            }
+
+            // Pembatas jalur
+            if (lane > 0) {
+              ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(lx, highwayTop + 8);
+              ctx.lineTo(lx, highwayBottom - 8);
+              ctx.stroke();
+            }
+
+            // Garis & Lingkaran Target di bawah lajur
+            ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+            ctx.strokeStyle = BOSS_LANE_COLORS[lane];
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, strikeY, 19, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+            ctx.font = "900 14px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(BOSS_LETTERS[lane], cx, strikeY + 1);
+          }
+
+          // Garis Target Horizontal
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(highwayX + 8, strikeY);
+          ctx.lineTo(highwayX + highwayW - 8, strikeY);
+          ctx.stroke();
+
+          // Not Huruf yang turun menuju Garis Target
+          const travelSpan = strikeY - (highwayTop + 18);
+          for (let i = 0; i < bossBattle.notes.length; i++) {
+            const n = bossBattle.notes[i];
+            if (n.hit) continue;
+            const nx = highwayX + n.lane * colW + colW / 2;
+            const ny = highwayTop + 18 + n.yNorm * travelSpan;
+            if (ny < highwayTop + 4 || ny > highwayBottom - 4) continue;
+
+            ctx.save();
+            ctx.fillStyle = BOSS_LANE_COLORS[n.lane];
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.arc(nx, ny, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = n.lane === 1 ? "#451A03" : "#FFFFFF";
+            ctx.font = "900 18px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(n.letter, nx, ny + 1);
+            ctx.restore();
+          }
+
+          // Teks Feedback & Kombo
+          if (bossBattle.combo > 1) {
+            ctx.fillStyle = "#FDE047";
+            ctx.font = "900 13px Trebuchet MS, sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillText("KOMBO " + bossBattle.combo + "x", highwayX + 12, highwayTop + 18);
+          }
+
+          if (bossBattle.feedbackTimer > 0 && bossBattle.feedbackText) {
+            ctx.fillStyle = bossBattle.feedbackColor;
+            ctx.font = "900 16px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.strokeStyle = "#020617";
+            ctx.lineWidth = 4;
+            ctx.strokeText(bossBattle.feedbackText, w / 2, highwayTop - 16);
+            ctx.fillText(bossBattle.feedbackText, w / 2, highwayTop - 16);
+          }
+
+          // Banner Persiapan & Hitung Mundur 3-2-1 sebelum not huruf mulai turun
+          if (isIntro) {
+            const boxW = Math.min(highwayW - 20, 360);
+            const boxH = Math.min(highwayBottom - highwayTop - 16, 118);
+            const boxX = (w - boxW) / 2;
+            const boxY = (highwayTop + highwayBottom - boxH) / 2;
+
+            ctx.fillStyle = "rgba(2, 6, 23, 0.88)";
+            ctx.strokeStyle = "#38BDF8";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#FDE047";
+            ctx.font = "900 13px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("BERSIAP! RAJA BUG MUNCUL!", w / 2, boxY + 24);
+
+            ctx.fillStyle = "#E0F2FE";
+            ctx.font = "700 11px Trebuchet MS, sans-serif";
+            ctx.fillText("Siapkan jari di tombol A · S · D · F", w / 2, boxY + 44);
+
+            const secLeft = Math.ceil(bossBattle.introTimer);
+            const label = bossBattle.introTimer <= 0.4 ? "MULAI!" : String(secLeft);
+            const frac = bossBattle.introTimer - Math.floor(bossBattle.introTimer);
+            const popScale = bossBattle.introTimer <= 0.4 ? 1.15 : 0.9 + frac * 0.35;
+
+            ctx.save();
+            ctx.translate(w / 2, boxY + boxH - 30);
+            ctx.scale(popScale, popScale);
+            ctx.fillStyle = bossBattle.introTimer <= 0.4 ? "#4ADE80" : "#38BDF8";
+            ctx.font = "900 32px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+          }
+
+          // Transisi fade-in biru gelap di awal boss arena
+          if (isIntro && introProgress < 0.14) {
+            const fadeAlpha = 1 - introProgress / 0.14;
+            ctx.fillStyle = "rgba(2, 6, 23, " + fadeAlpha.toFixed(2) + ")";
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          ctx.restore();
+        }
+
+        function drawMazePortal(px, py, radius) {
+          ctx.save();
+          ctx.translate(px, py);
+
+          const glow = ctx.createRadialGradient(0, 0, radius * 0.4, 0, 0, radius + 12);
+          glow.addColorStop(0, "rgba(2, 6, 23, 0)");
+          glow.addColorStop(0.65, "rgba(14, 165, 233, 0.7)");
+          glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius + 12, 0, Math.PI * 2);
+          ctx.fill();
+
+          const voidGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, radius - 2);
+          voidGrad.addColorStop(0, "#020617");
+          voidGrad.addColorStop(0.72, "#090D1A");
+          voidGrad.addColorStop(1, "#0C4A6E");
+          ctx.fillStyle = voidGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius - 2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#0EA5E9";
+          ctx.lineWidth = Math.max(3, radius * 0.18);
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#E0F2FE";
+          ctx.lineWidth = 1.6;
+          for (let i = 0; i < 6; i++) {
+            const baseA = (i / 6) * Math.PI * 2 + state.time * 3.2;
+            const jitter = Math.sin(state.time * 24 + i * 2.7) * (radius * 0.22);
+            const a1 = baseA;
+            const a2 = baseA + 0.4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a1) * radius, Math.sin(a1) * radius);
+            ctx.lineTo(Math.cos((a1 + a2) / 2) * (radius + jitter), Math.sin((a1 + a2) / 2) * (radius + jitter));
+            ctx.lineTo(Math.cos(a2) * radius, Math.sin(a2) * radius);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        function drawComputerVirusSprite(vx, vy, size, color, bobPhase) {
+          const pulse = 1 + Math.sin(state.time * 8 + bobPhase) * 0.07;
+          ctx.save();
+          ctx.translate(vx, vy);
+          ctx.scale(pulse, pulse);
+
+          // Duri virus komputer di sekeliling
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(2, size * 0.14);
+          ctx.lineCap = "round";
+          for (let s = 0; s < 8; s++) {
+            const ang = (s / 8) * Math.PI * 2 + state.time * 1.4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * size * 0.58, Math.sin(ang) * size * 0.58);
+            ctx.lineTo(Math.cos(ang) * size * 0.96, Math.sin(ang) * size * 0.96);
+            ctx.stroke();
+            ctx.fillStyle = "#FDE047";
+            ctx.beginPath();
+            ctx.arc(Math.cos(ang) * size * 0.96, Math.sin(ang) * size * 0.96, Math.max(1.5, size * 0.1), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Inti tubuh virus
+          ctx.fillStyle = color;
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Mata marah virus
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(-size * 0.22, -size * 0.1, size * 0.14, 0, Math.PI * 2);
+          ctx.arc(size * 0.22, -size * 0.1, size * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.arc(-size * 0.22, -size * 0.1, size * 0.06, 0, Math.PI * 2);
+          ctx.arc(size * 0.22, -size * 0.1, size * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Mulut zig-zag virus
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-size * 0.28, size * 0.22);
+          ctx.lineTo(-size * 0.1, size * 0.14);
+          ctx.lineTo(0, size * 0.25);
+          ctx.lineTo(size * 0.1, size * 0.14);
+          ctx.lineTo(size * 0.28, size * 0.22);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        function drawMiniExplorerHead(px, py, radius, facing) {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.scale(facing, 1);
+
+          // Aura lingkaran penjelajah agar mudah terlihat di labirin
+          ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 1.32, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Kepala
+          ctx.fillStyle = "#FED7AA";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 2, radius * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Topi Rimba Kuning
+          ctx.fillStyle = "#FACC15";
+          ctx.strokeStyle = "#78350F";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, -radius * 0.18, radius * 0.86, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#EAB308";
+          ctx.beginPath();
+          ctx.roundRect(-radius * 0.92, -radius * 0.26, radius * 1.95, radius * 0.34, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          // Mata
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.arc(radius * 0.32, radius * 0.18, radius * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        function renderMaze() {
+          const vp = state.viewport;
+          const w = vp.cssW;
+          const h = vp.cssH;
+          const isPortrait = h > w;
+
+          ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // 1. Latar Meja Kerja Teknisi Gelap (Kontras dengan papan PCB hijau)
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+          bgGrad.addColorStop(0, "#021810");
+          bgGrad.addColorStop(1, "#042F2E");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Grid halus alas kerja anti-statis
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.08)";
+          ctx.lineWidth = 1;
+          for (let gx = 0; gx < w; gx += 32) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, h);
+            ctx.stroke();
+          }
+          for (let gy = 0; gy < h; gy += 32) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.lineTo(w, gy);
+            ctx.stroke();
+          }
+
+          const hudTop = isPortrait ? 64 : 56;
+          const bottomReserve = isPortrait ? 132 : 84;
+          const availW = w - 24;
+          const availH = Math.max(180, h - hudTop - bottomReserve);
+          const tileSize = Math.floor(Math.min(availW / MAZE_COLS, availH / MAZE_ROWS));
+          const mazeW = tileSize * MAZE_COLS;
+          const mazeH = tileSize * MAZE_ROWS;
+          const originX = Math.floor((w - mazeW) / 2);
+          const originY = Math.floor(hudTop + (availH - mazeH) / 2);
+
+          // 2. Papan Sirkuit PCB Utama (Solder Mask Green + Tepi Tembaga + Silkscreen)
+          const pad = Math.max(8, Math.floor(tileSize * 0.28));
+          ctx.save();
+          // Bayangan papan PCB
+          ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+          ctx.beginPath();
+          ctx.roundRect(originX - pad + 4, originY - pad + 6, mazeW + pad * 2, mazeH + pad * 2, 16);
+          ctx.fill();
+
+          // Substrat hijau PCB
+          const pcbGrad = ctx.createLinearGradient(originX, originY, originX + mazeW, originY + mazeH);
+          pcbGrad.addColorStop(0, "#065F46");
+          pcbGrad.addColorStop(0.5, "#047857");
+          pcbGrad.addColorStop(1, "#064E3B");
+          ctx.fillStyle = pcbGrad;
+          ctx.strokeStyle = "#F59E0B";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(originX - pad, originY - pad, mazeW + pad * 2, mazeH + pad * 2, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          // Garis silkscreen putih di sekeliling papan PCB
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(originX - pad + 4, originY - pad + 4, mazeW + pad * 2 - 8, mazeH + pad * 2 - 8, 10);
+          ctx.stroke();
+
+          // 4 Lubang Baut Emas (Mounting Holes) di sudut PCB
+          const holeR = Math.max(4, tileSize * 0.16);
+          const corners = [
+            [originX - pad + holeR + 5, originY - pad + holeR + 5],
+            [originX + mazeW + pad - holeR - 5, originY - pad + holeR + 5],
+            [originX - pad + holeR + 5, originY + mazeH + pad - holeR - 5],
+            [originX + mazeW + pad - holeR - 5, originY + mazeH + pad - holeR - 5],
+          ];
+          for (let ci = 0; ci < corners.length; ci++) {
+            const [hx, hy] = corners[ci];
+            ctx.fillStyle = "#FBBF24";
+            ctx.beginPath();
+            ctx.arc(hx, hy, holeR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#021810";
+            ctx.beginPath();
+            ctx.arc(hx, hy, holeR * 0.52, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Label Silkscreen PCB di sisi bawah papan
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.font = "800 " + Math.max(8, Math.floor(tileSize * 0.22)) + "px monospace";
+          ctx.textAlign = "right";
+          ctx.fillText("EDUQUEST-PCB REV 2.0 · BUS LOGIKA", originX + mazeW - 6, originY + mazeH + pad - 5);
+          ctx.restore();
+
+          // 3. Jalur Tembaga (Copper Traces) & Via di Koridor Jalan
+          const traceOuterW = Math.max(6, tileSize * 0.28);
+          const traceInnerW = Math.max(2.5, tileSize * 0.11);
+          const chipLabels = ["IC1", "CPU", "ALU", "ROM", "RAM", "CLK", "U1", "U2", "R4", "C7"];
+
+          for (let r = 0; r < MAZE_ROWS; r++) {
+            for (let c = 0; c < MAZE_COLS; c++) {
+              const tx = originX + c * tileSize;
+              const ty = originY + r * tileSize;
+              const cx = tx + tileSize / 2;
+              const cy = ty + tileSize / 2;
+
+              if (MAZE_MAP[r][c] === 0) {
+                // Lantai jalur PCB sedikit lebih terang agar jalur jalan sangat jelas
+                ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
+                ctx.fillRect(tx + 1, ty + 1, tileSize - 2, tileSize - 2);
+
+                const neighbors = [
+                  [1, 0],
+                  [-1, 0],
+                  [0, 1],
+                  [0, -1],
+                ];
+
+                // Gambar jalur trace tembaga menghubungkan sel terbuka yang bersebelahan
+                ctx.lineCap = "round";
+                for (let n = 0; n < neighbors.length; n++) {
+                  const nc = c + neighbors[n][0];
+                  const nr = r + neighbors[n][1];
+                  if (isMazeWalkable(nc, nr)) {
+                    const ex = cx + neighbors[n][0] * (tileSize * 0.52);
+                    const ey = cy + neighbors[n][1] * (tileSize * 0.52);
+                    // Lapisan solder mask hijau terang di sekitar trace
+                    ctx.strokeStyle = "rgba(52, 211, 153, 0.42)";
+                    ctx.lineWidth = traceOuterW;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(ex, ey);
+                    ctx.stroke();
+
+                    // Jalur tembaga/emas utama di tengah koridor
+                    ctx.strokeStyle = "#F59E0B";
+                    ctx.lineWidth = traceInnerW;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(ex, ey);
+                    ctx.stroke();
+                  }
+                }
+
+                // Titik solder pad / via emas di pusat tiap sel koridor
+                const viaR = Math.max(2.6, tileSize * 0.11);
+                ctx.fillStyle = "#FBBF24";
+                ctx.beginPath();
+                ctx.arc(cx, cy, viaR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#064E3B";
+                ctx.beginPath();
+                ctx.arc(cx, cy, viaR * 0.48, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          // Pulsa sinyal listrik kecil berjalan di beberapa jalur tembaga
+          const pulsePhase = (state.time * 1.8) % 1;
+          ctx.fillStyle = "#FEF08A";
+          for (let r = 1; r < MAZE_ROWS - 1; r += 2) {
+            if (MAZE_MAP[r][Math.floor(1 + pulsePhase * (MAZE_COLS - 3))] === 0) {
+              const pxPulse = originX + (1.5 + pulsePhase * (MAZE_COLS - 3)) * tileSize;
+              const pyPulse = originY + (r + 0.5) * tileSize;
+              ctx.beginPath();
+              ctx.arc(pxPulse, pyPulse, Math.max(2, tileSize * 0.075), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // 4. Dinding Labirin = Komponen Elektronik & Chip IC di atas PCB
+          for (let r = 0; r < MAZE_ROWS; r++) {
+            for (let c = 0; c < MAZE_COLS; c++) {
+              if (MAZE_MAP[r][c] !== 1) continue;
+              const tx = originX + c * tileSize;
+              const ty = originY + r * tileSize;
+              const isOuterBorder = r === 0 || r === MAZE_ROWS - 1 || c === 0 || c === MAZE_COLS - 1;
+
+              if (isOuterBorder) {
+                // Bingkai jalur daya & pin konektor emas tepi PCB
+                ctx.fillStyle = "#064E3B";
+                ctx.fillRect(tx + 1, ty + 1, tileSize - 2, tileSize - 2);
+                ctx.strokeStyle = "#34D399";
+                ctx.lineWidth = 1.4;
+                ctx.strokeRect(tx + 2.5, ty + 2.5, tileSize - 5, tileSize - 5);
+
+                // Jari konektor emas (Gold Edge Fingers) berselang-seling
+                if ((r + c) % 2 === 0) {
+                  ctx.fillStyle = "#FBBF24";
+                  const pinW = Math.max(4, tileSize * 0.34);
+                  const pinH = Math.max(3, tileSize * 0.22);
+                  ctx.beginPath();
+                  ctx.roundRect(tx + (tileSize - pinW) / 2, ty + (tileSize - pinH) / 2, pinW, pinH, 2);
+                  ctx.fill();
+                } else {
+                  ctx.fillStyle = "#D97706";
+                  ctx.beginPath();
+                  ctx.arc(tx + tileSize / 2, ty + tileSize / 2, Math.max(2, tileSize * 0.09), 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              } else {
+                // Blok dalam labirin = Chip IC / Mikrokontroler lengkap dengan kaki pin perak
+                const inset = Math.max(3, Math.floor(tileSize * 0.14));
+                const chipX = tx + inset;
+                const chipY = ty + inset;
+                const chipW = tileSize - inset * 2;
+                const chipH = tileSize - inset * 2;
+
+                // Garis silkscreen putih di bawah komponen
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+                ctx.lineWidth = 1;
+                ctx.strokeRect(tx + 2, ty + 2, tileSize - 4, tileSize - 4);
+
+                // Kaki-kaki logam IC (kiri, kanan, atas, bawah)
+                ctx.fillStyle = "#CBD5E1";
+                const pinCount = 3;
+                const pinLen = Math.max(2.5, inset * 0.75);
+                const pinThick = Math.max(2, tileSize * 0.09);
+                for (let pIdx = 0; pIdx < pinCount; pIdx++) {
+                  const frac = (pIdx + 1) / (pinCount + 1);
+                  // Kiri & Kanan
+                  const pyPin = chipY + chipH * frac - pinThick / 2;
+                  ctx.fillRect(chipX - pinLen, pyPin, pinLen, pinThick);
+                  ctx.fillRect(chipX + chipW, pyPin, pinLen, pinThick);
+                  // Atas & Bawah
+                  const pxPin = chipX + chipW * frac - pinThick / 2;
+                  ctx.fillRect(pxPin, chipY - pinLen, pinThick, pinLen);
+                  ctx.fillRect(pxPin, chipY + chipH, pinThick, pinLen);
+                }
+
+                // Badan Chip IC Hitam/Slate
+                ctx.fillStyle = "#0F172A";
+                ctx.strokeStyle = "#475569";
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(chipX, chipY, chipW, chipH, Math.max(3, tileSize * 0.1));
+                ctx.fill();
+                ctx.stroke();
+
+                // Tanda Pin-1 & label komponen putih di atas IC
+                ctx.fillStyle = "#38BDF8";
+                ctx.beginPath();
+                ctx.arc(chipX + 4.5, chipY + 4.5, Math.max(1.3, tileSize * 0.045), 0, Math.PI * 2);
+                ctx.fill();
+
+                const lbl = chipLabels[(r * 7 + c * 3) % chipLabels.length];
+                ctx.fillStyle = "#E2E8F0";
+                ctx.font = "800 " + Math.max(7, Math.floor(tileSize * 0.21)) + "px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(lbl, tx + tileSize / 2, ty + tileSize / 2 + 1);
+              }
+            }
+          }
+
+          // Gambar Portal Biru Listrik di tengah jika semua virus telah ditangkap
+          if (mazeState.portalOpen) {
+            const portX = originX + (MAZE_PORTAL_TILE.col + 0.5) * tileSize;
+            const portY = originY + (MAZE_PORTAL_TILE.row + 0.5) * tileSize;
+            const popRatio = Math.min(1, mazeState.portalOpenTimer * 2.2);
+            const portalR = tileSize * 0.46 * (0.4 + 0.6 * popRatio);
+            drawMazePortal(portX, portY, portalR);
+
+            ctx.fillStyle = "#E0F2FE";
+            ctx.font = "900 " + Math.max(9, Math.floor(tileSize * 0.26)) + "px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("PORTAL", portX, portY - tileSize * 0.52);
+          }
+
+          // Gambar Virus Komputer yang berlarian
+          for (let i = 0; i < mazeState.viruses.length; i++) {
+            const v = mazeState.viruses[i];
+            if (v.caught) continue;
+            const vx = originX + v.x * tileSize;
+            const vy = originY + v.y * tileSize;
+            drawComputerVirusSprite(vx, vy, tileSize * 0.42, v.color, v.bobOffset);
+          }
+
+          // Gambar Penjelajah
+          const p = mazeState.player;
+          const px = originX + p.x * tileSize;
+          const py = originY + p.y * tileSize;
+          const portalShrink =
+            state.current === GAME_STATES.PORTAL_ENTER_LVL2
+              ? Math.max(0.15, state.portalEnterTimer / state.portalEnterDuration)
+              : 1;
+          drawMiniExplorerHead(px, py, tileSize * 0.42 * portalShrink, p.facing);
+
+          // Efek teks mengambang di labirin
+          for (let i = 0; i < mazeState.effects.length; i++) {
+            const ef = mazeState.effects[i];
+            const ex = originX + ef.x * tileSize;
+            const ey = originY + ef.y * tileSize;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, ef.life / 0.85);
+            ctx.font = "900 13px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.strokeStyle = "#020617";
+            ctx.lineWidth = 3;
+            ctx.strokeText(ef.text, ex, ey);
+            ctx.fillStyle = ef.color;
+            ctx.fillText(ef.text, ex, ey);
+            ctx.restore();
+          }
+
+          // Banner info labirin di atas arena
+          if (mazeState.bannerTimer > 0 || mazeState.portalOpen) {
+            const txt = mazeState.portalOpen
+              ? "SEMUA VIRUS TERTANGKAP! MASUK PORTAL BIRU!"
+              : mazeState.bannerText;
+            ctx.save();
+            ctx.fillStyle = "rgba(6, 78, 59, 0.94)";
+            ctx.strokeStyle = mazeState.portalOpen ? "#38BDF8" : "#FBBF24";
+            ctx.lineWidth = 2;
+            const bw = Math.min(w - 28, 370);
+            const bx = (w - bw) / 2;
+            const by = Math.max(hudTop - 4, originY - 30);
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, 24, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = mazeState.portalOpen ? "#7DD3FC" : "#FEF08A";
+            ctx.font = "900 11px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(txt, w / 2, by + 12.5);
+            ctx.restore();
+          }
+
+          // Fade gelap saat masuk portal labirin
+          if (state.current === GAME_STATES.PORTAL_ENTER_LVL2) {
+            const prog = 1 - state.portalEnterTimer / state.portalEnterDuration;
+            ctx.fillStyle = "rgba(2, 6, 23, " + (prog * 0.92).toFixed(2) + ")";
+            ctx.fillRect(0, 0, w, h);
+          }
+        }
+
+        function drawHardwareIcon(hx, hy, hwType, size) {
+          ctx.save();
+          ctx.translate(hx, hy);
+
+          // Lingkaran kartu perangkat agar jelas dilihat siswa
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.strokeStyle = hwType.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-size * 0.82, -size * 0.72, size * 1.64, size * 1.44, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          if (hwType.key === "CPU") {
+            ctx.strokeStyle = "#FACC15";
+            ctx.lineWidth = 2;
+            for (let p = -10; p <= 10; p += 5) {
+              ctx.beginPath();
+              ctx.moveTo(p, -14);
+              ctx.lineTo(p, 10);
+              ctx.moveTo(-14, p - 2);
+              ctx.lineTo(14, p - 2);
+              ctx.stroke();
+            }
+            ctx.fillStyle = "#1E293B";
+            ctx.strokeStyle = "#38BDF8";
+            ctx.lineWidth = 2;
+            ctx.fillRect(-10, -12, 20, 20);
+            ctx.strokeRect(-10, -12, 20, 20);
+            ctx.fillStyle = "#38BDF8";
+            ctx.fillRect(-4, -6, 8, 8);
+          } else if (hwType.key === "MONITOR") {
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(-4, 5, 8, 5);
+            ctx.fillRect(-10, 9, 20, 3);
+            ctx.fillStyle = "#1E293B";
+            ctx.strokeStyle = "#60A5FA";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-14, -13, 28, 19, 3);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#38BDF8";
+            ctx.fillRect(-11, -10, 22, 13);
+          } else if (hwType.key === "KEYBOARD") {
+            ctx.fillStyle = "#334155";
+            ctx.strokeStyle = "#A7F3D0";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-16, -9, 32, 16, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#E2E8F0";
+            for (let kx = -12; kx <= 9; kx += 6) {
+              ctx.fillRect(kx, -6, 4, 4);
+              ctx.fillRect(kx, 0, 4, 4);
+            }
+          } else if (hwType.key === "MOUSE") {
+            ctx.fillStyle = "#F8FAFC";
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, -1, 9, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = "#38BDF8";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -13);
+            ctx.lineTo(0, -3);
+            ctx.stroke();
+          } else {
+            // RAM
+            ctx.fillStyle = "#15803D";
+            ctx.strokeStyle = "#4ADE80";
+            ctx.lineWidth = 2;
+            ctx.fillRect(-16, -8, 32, 14);
+            ctx.strokeRect(-16, -8, 32, 14);
+            ctx.fillStyle = "#0F172A";
+            ctx.fillRect(-12, -5, 6, 8);
+            ctx.fillRect(-3, -5, 6, 8);
+            ctx.fillRect(6, -5, 6, 8);
+            ctx.fillStyle = "#FACC15";
+            ctx.fillRect(-14, 6, 28, 3);
+          }
+
+          // Label mini di bawah ikon
+          ctx.fillStyle = "#F8FAFC";
+          ctx.font = "900 8px Trebuchet MS, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(hwType.label, 0, size * 0.64);
+          ctx.restore();
+        }
+
+        function drawMalwareBoss(bx, by, scaleBoss) {
+          const shakeX = boss2Battle.bossShake > 0 ? Math.sin(state.time * 65) * 6 : 0;
+          const hoverY = Math.sin(state.time * 3.8) * 5;
+          const flash = boss2Battle.bossHitFlash > 0;
+
+          ctx.save();
+          ctx.translate(bx + shakeX, by + hoverY);
+          ctx.scale(scaleBoss, scaleBoss);
+
+          if (boss2Battle.defeatedTimer >= 0) {
+            ctx.globalAlpha = Math.max(0.2, boss2Battle.defeatedTimer / 0.75);
+          }
+
+          ctx.fillStyle = flash ? "rgba(255,255,255,0.55)" : "rgba(168, 85, 247, 0.25)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 52, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tentakel/antena cyber Raja Malware
+          ctx.strokeStyle = "#C084FC";
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = "round";
+          for (let s = -1; s <= 1; s += 2) {
+            ctx.beginPath();
+            ctx.moveTo(s * 24, -8);
+            ctx.lineTo(s * 44, -20);
+            ctx.moveTo(s * 26, 12);
+            ctx.lineTo(s * 46, 22);
+            ctx.stroke();
+          }
+
+          // Badan utama bersegi cyber
+          ctx.fillStyle = flash ? "#FFFFFF" : "#6B21A8";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(-34, -26, 68, 54, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          // Layar wajah malware
+          ctx.fillStyle = flash ? "#FFFFFF" : "#0F172A";
+          ctx.beginPath();
+          ctx.roundRect(-24, -14, 48, 26, 8);
+          ctx.fill();
+
+          // Mata merah menyala
+          ctx.fillStyle = "#EF4444";
+          ctx.beginPath();
+          ctx.arc(-10, -2, 5, 0, Math.PI * 2);
+          ctx.arc(10, -2, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Mahkota Raja Malware
+          ctx.fillStyle = "#FACC15";
+          ctx.strokeStyle = "#78350F";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-16, -26);
+          ctx.lineTo(-10, -40);
+          ctx.lineTo(0, -30);
+          ctx.lineTo(10, -40);
+          ctx.lineTo(16, -26);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        function renderBoss2Fight() {
+          const vp = state.viewport;
+          const w = vp.cssW;
+          const h = vp.cssH;
+          const isShort = h < 480;
+
+          ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // 1. Latar Ruang Server Raja Malware
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+          bgGrad.addColorStop(0, "#020617");
+          bgGrad.addColorStop(0.6, "#1E1B4B");
+          bgGrad.addColorStop(1, "#0F172A");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = "rgba(168, 85, 247, 0.12)";
+          ctx.lineWidth = 1;
+          for (let gx = 0; gx < w; gx += 44) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, h);
+            ctx.stroke();
+          }
+
+          const hudTop = isShort ? 52 : 62;
+          const ctrlHeight = isShort ? 72 : 88;
+          const arenaPadX = Math.max(16, (w - Math.min(w - 24, 560)) / 2);
+          const arenaW = w - arenaPadX * 2;
+          const floorY = h - ctrlHeight - 10;
+          const dropTop = hudTop + (isShort ? 84 : 102);
+          const catchY = floorY - 36;
+          const dropSpan = Math.max(120, catchY - dropTop);
+
+          const isIntro = boss2Battle.introTimer > 0;
+          const introProgress = isIntro ? 1 - boss2Battle.introTimer / boss2Battle.introDuration : 1;
+          const easeOut = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+          // HP Bar Raja Malware di atas
+          const hpBarW = Math.min(220, arenaW * 0.72);
+          const hpBarX = (w - hpBarW) / 2;
+          const hpBarY = hudTop + 4;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.strokeStyle = "#C084FC";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(hpBarX, hpBarY, hpBarW, 20, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          const hpRatio = Math.max(0, boss2Battle.bossHp / boss2Battle.bossMaxHp);
+          const dispRatio = isIntro ? hpRatio * easeOut(introProgress * 1.5) : hpRatio;
+          if (dispRatio > 0) {
+            ctx.fillStyle = "#A855F7";
+            ctx.beginPath();
+            ctx.roundRect(hpBarX + 3, hpBarY + 3, (hpBarW - 6) * dispRatio, 14, 5);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "800 11px Trebuchet MS, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(
+            "RAJA MALWARE (" + boss2Battle.bossHp + "/" + boss2Battle.bossMaxHp + ")",
+            w / 2,
+            hpBarY + 14
+          );
+
+          // Raja Malware di atas area jatuh
+          const bossX = arenaPadX + boss2Battle.bossXNorm * arenaW;
+          const bossEnterOffset = isIntro ? (1 - easeOut(introProgress * 2.0)) * -120 : 0;
+          const bossY = hpBarY + (isShort ? 44 : 56) + bossEnterOffset;
+          drawMalwareBoss(bossX, bossY, isShort ? 0.56 : 0.72);
+
+          // Lantai arena penangkapan
+          ctx.fillStyle = "#1E293B";
+          ctx.strokeStyle = "#38BDF8";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(arenaPadX, floorY, arenaW, 12, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Gambar barang-barang yang jatuh (Perangkat Komputer & Virus)
+          for (let i = 0; i < boss2Battle.items.length; i++) {
+            const it = boss2Battle.items[i];
+            const ix = arenaPadX + it.xNorm * arenaW;
+            const iy = dropTop + it.yNorm * dropSpan;
+            if (it.isVirus) {
+              drawComputerVirusSprite(ix, iy, isShort ? 18 : 22, "#EF4444", it.wobbleOffset);
+              ctx.fillStyle = "#FCA5A5";
+              ctx.font = "900 9px Trebuchet MS, sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText("VIRUS", ix, iy + (isShort ? 26 : 30));
+            } else {
+              drawHardwareIcon(ix, iy, it.hwType, isShort ? 20 : 23);
+            }
+          }
+
+          // Gambar Penjelajah di lantai dengan Keranjang Logika
+          const px = arenaPadX + boss2Battle.playerXNorm * arenaW;
+          const py = floorY;
+          ctx.save();
+          ctx.translate(px, py);
+          const hScale = isShort ? 0.92 : 1.1;
+          ctx.scale(hScale, hScale);
+          if (boss2Battle.playerHitFlash > 0 && Math.floor(boss2Battle.playerHitFlash * 20) % 2 === 0) {
+            ctx.globalAlpha = 0.45;
+          }
+
+          // Kaki & Badan Penjelajah
+          ctx.save();
+          ctx.scale(boss2Battle.playerFacing, 1);
+          const legSwing = Math.sin(boss2Battle.walkCycle) * 4;
+          ctx.fillStyle = "#1D4ED8";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-7 - legSwing * 0.5, -13, 6, 12, 3);
+          ctx.roundRect(1 + legSwing * 0.5, -13, 6, 12, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#F97316";
+          ctx.beginPath();
+          ctx.roundRect(-10, -31, 20, 18, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#FED7AA";
+          ctx.beginPath();
+          ctx.arc(0, -39, 10.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#FACC15";
+          ctx.beginPath();
+          ctx.arc(0, -44, 10.5, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Keranjang Penangkap Logika di atas tangan penjelajah
+          ctx.fillStyle = "#0EA5E9";
+          ctx.strokeStyle = "#E0F2FE";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(-28, -56, 56, 14, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "900 8.5px Trebuchet MS, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("TANGKAP", 0, -46.5);
+          ctx.restore();
+
+          // Proyektil energi ke arah Raja Malware saat perangkat tertangkap
+          for (let i = 0; i < boss2Battle.projectiles.length; i++) {
+            const pr = boss2Battle.projectiles[i];
+            const sx = arenaPadX + pr.startXNorm * arenaW;
+            const sy = floorY - 56;
+            const ex = arenaPadX + pr.endXNorm * arenaW;
+            const ey = bossY;
+            const curX = sx + (ex - sx) * pr.progress;
+            const curY = sy + (ey - sy) * pr.progress;
+
+            ctx.fillStyle = pr.color;
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(curX, curY, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Flash merah singkat saat salah tangkap virus
+          if (boss2Battle.playerHitFlash > 0) {
+            ctx.fillStyle = "rgba(239, 68, 68, " + (boss2Battle.playerHitFlash * 0.45).toFixed(2) + ")";
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          // Feedback teks besar di tengah atas
+          if (boss2Battle.feedbackTimer > 0 && boss2Battle.feedbackText) {
+            ctx.fillStyle = boss2Battle.feedbackColor;
+            ctx.font = "900 16px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.strokeStyle = "#020617";
+            ctx.lineWidth = 4;
+            ctx.strokeText(boss2Battle.feedbackText, w / 2, bossY + 54);
+            ctx.fillText(boss2Battle.feedbackText, w / 2, bossY + 54);
+          }
+
+          // Banner Persiapan & Hitung Mundur 3-2-1
+          if (isIntro) {
+            const boxW = Math.min(arenaW - 12, 370);
+            const boxH = 114;
+            const boxX = (w - boxW) / 2;
+            const boxY = Math.max(bossY + 34, (dropTop + catchY - boxH) / 2);
+
+            ctx.fillStyle = "rgba(2, 6, 23, 0.9)";
+            ctx.strokeStyle = "#C084FC";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#FDE047";
+            ctx.font = "900 13px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("BERSIAP! RAJA MALWARE MUNCUL!", w / 2, boxY + 24);
+
+            ctx.fillStyle = "#E0F2FE";
+            ctx.font = "700 10.5px Trebuchet MS, sans-serif";
+            ctx.fillText("Tangkap Perangkat Komputer · Hindari Virus (-1 Poin)", w / 2, boxY + 44);
+
+            const secLeft = Math.ceil(boss2Battle.introTimer);
+            const label = boss2Battle.introTimer <= 0.4 ? "MULAI!" : String(secLeft);
+            const frac = boss2Battle.introTimer - Math.floor(boss2Battle.introTimer);
+            const popScale = boss2Battle.introTimer <= 0.4 ? 1.15 : 0.9 + frac * 0.35;
+
+            ctx.save();
+            ctx.translate(w / 2, boxY + boxH - 28);
+            ctx.scale(popScale, popScale);
+            ctx.fillStyle = boss2Battle.introTimer <= 0.4 ? "#4ADE80" : "#38BDF8";
+            ctx.font = "900 32px Trebuchet MS, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+          }
+
+          if (isIntro && introProgress < 0.14) {
+            const fadeAlpha = 1 - introProgress / 0.14;
+            ctx.fillStyle = "rgba(2, 6, 23, " + fadeAlpha.toFixed(2) + ")";
+            ctx.fillRect(0, 0, w, h);
+          }
+        }
+
+        function render() {
+          if (state.current === GAME_STATES.BOSS_FIGHT || (state.current === GAME_STATES.PAUSED && state.resumeState === GAME_STATES.BOSS_FIGHT)) {
+            renderBossFight();
+            return;
+          }
+
+          if (
+            state.current === GAME_STATES.LEVEL2_MAZE ||
+            state.current === GAME_STATES.PORTAL_ENTER_LVL2 ||
+            (state.current === GAME_STATES.PAUSED && state.resumeState === GAME_STATES.LEVEL2_MAZE)
+          ) {
+            renderMaze();
+            return;
+          }
+
+          if (
+            state.current === GAME_STATES.BOSS2_FIGHT ||
+            (state.current === GAME_STATES.PAUSED && state.resumeState === GAME_STATES.BOSS2_FIGHT)
+          ) {
+            renderBoss2Fight();
+            return;
+          }
+
+          const vp = state.viewport;
+          ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
+          ctx.clearRect(0, 0, vp.cssW, vp.cssH);
+
+          // 1. Langit & Parallax (Mengisi seluruh tinggi viewport dengan proporsi skala)
+          ctx.save();
+          ctx.scale(vp.scale, vp.scale);
+          drawSkyAndSun(vp.viewWorldW, vp.viewWorldH);
+
+          ctx.save();
+          ctx.translate(0, vp.worldOriginY / vp.scale);
+          drawParallaxForest(vp.viewWorldW, vp.viewWorldH);
+
+          // 2. Dunia Permainan (Mengikuti Kamera)
+          ctx.translate(-state.cameraX, 0);
+          drawWorldTrees();
+          drawSignposts();
+          drawPlatforms();
+          drawGoalGate();
+          drawCoins();
+          drawExplorer();
+          drawEffects();
+          ctx.restore();
+
+          // Efek transisi portal saat masuk ke pertarungan bos
+          if (state.current === GAME_STATES.PORTAL_ENTER) {
+            const p = 1 - state.portalEnterTimer / state.portalEnterDuration;
+            ctx.fillStyle = "rgba(2, 6, 23, " + (p * 0.92).toFixed(2) + ")";
+            ctx.fillRect(0, 0, vp.viewWorldW, vp.viewWorldH);
+          }
+
+          ctx.restore();
+        }
+
+        /* =========================================================
+           13. GAME LOOP (requestAnimationFrame + Delta Time)
+        ========================================================= */
+        let lastFrameTime = 0;
+
+        function gameLoop(timestamp) {
+          if (!lastFrameTime) {
+            lastFrameTime = timestamp;
+          }
+          // Batasi delta time maksimum 0.05 detik agar fisika stabil saat pindah tab
+          const dt = Math.min(0.05, Math.max(0, (timestamp - lastFrameTime) / 1000));
+          lastFrameTime = timestamp;
+
+          update(dt);
+          render();
+
+          requestAnimationFrame(gameLoop);
+        }
+
+        /* =========================================================
+           14. EVENT HANDLER TOMBOL UI & INISIALISASI
+        ========================================================= */
+        function startAdventure() {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          resetGame();
+          setGameState(GAME_STATES.PLAYING);
+        }
+
+        function startLevel2Adventure() {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          startLevel2(false);
+        }
+
+        btnStart.addEventListener("click", startAdventure);
+        btnStartLvl2.addEventListener("click", startLevel2Adventure);
+        btnInstructionsStart.addEventListener("click", startAdventure);
+
+        btnInstructions.addEventListener("click", () => {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          setGameState(GAME_STATES.INSTRUCTIONS);
+        });
+
+        btnCloseInstructions.addEventListener("click", () => {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          setGameState(GAME_STATES.TITLE);
+        });
+
+        btnMute.addEventListener("click", () => {
+          SoundSystem.unlock();
+          SoundSystem.toggleMute();
+          SoundSystem.playClick();
+        });
+
+        btnPause.addEventListener("click", () => {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          if (
+            state.current === GAME_STATES.PLAYING ||
+            state.current === GAME_STATES.BOSS_FIGHT ||
+            state.current === GAME_STATES.LEVEL2_MAZE ||
+            state.current === GAME_STATES.BOSS2_FIGHT
+          ) {
+            state.resumeState = state.current;
+            setGameState(GAME_STATES.PAUSED);
+          }
+        });
+
+        btnResume.addEventListener("click", () => {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          setGameState(state.resumeState || GAME_STATES.PLAYING);
+        });
+
+        function restartFromPlay() {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          if (state.activeLevel === 2) {
+            startLevel2(false);
+          } else {
+            resetGame();
+            state.resumeState = GAME_STATES.PLAYING;
+            setGameState(GAME_STATES.PLAYING);
+          }
+        }
+
+        btnHudRestart.addEventListener("click", restartFromPlay);
+        btnPauseRestart.addEventListener("click", restartFromPlay);
+        btnGameoverRestart.addEventListener("click", restartFromPlay);
+        btnWinRestart.addEventListener("click", restartFromPlay);
+
+        btnWinNext.addEventListener("click", () => {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          startLevel2(true);
+        });
+
+        function goHome() {
+          SoundSystem.unlock();
+          SoundSystem.playClick();
+          resetGame();
+          setGameState(GAME_STATES.TITLE);
+        }
+
+        btnPauseHome.addEventListener("click", goHome);
+        btnGameoverHome.addEventListener("click", goHome);
+        btnWinHome.addEventListener("click", goHome);
+
+        window.addEventListener("resize", resizeCanvas);
+        window.addEventListener("orientationchange", () => {
+          setTimeout(resizeCanvas, 120);
+        });
+
+        // Bridge kontrol dari Portal Attaufiq (postMessage & ?world=...)
+        window.addEventListener("message", (event) => {
+          if (event.origin !== window.location.origin) return;
+          const payload = event.data;
+          if (!payload || payload.type !== "EDUQUEST_ACTION") return;
+          if (payload.action === "start_world_1") {
+            startAdventure();
+          } else if (payload.action === "start_world_2") {
+            startLevel2Adventure();
+          } else if (payload.action === "go_home") {
+            goHome();
+          }
+        });
+
+        // Boot Game
+        Input.init();
+        resizeCanvas();
+        resetGame();
+        const urlParams = new URLSearchParams(window.location.search);
+        const startWorld = urlParams.get("world");
+        if (startWorld === "1") {
+          setGameState(GAME_STATES.PLAYING);
+        } else if (startWorld === "2") {
+          startLevel2(false);
+        } else {
+          setGameState(GAME_STATES.TITLE);
+        }
+        requestAnimationFrame(gameLoop);
+      })();
+    </script>
+  </body>
+</html>
