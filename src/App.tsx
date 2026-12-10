@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { DsiMateriPage } from './components/DsiMateriPage';
 import { GamesPage } from './components/GamesPage';
+import { Hero3DScene, type Hero3DNavTarget } from './components/Hero3DScene';
 import { CardMediaImage, MediaBox } from './components/MediaBox';
 import { KaryaDetailPage } from './components/KaryaDetailPage';
 import { PointerFX } from './components/PointerFX';
@@ -13,6 +14,7 @@ import {
   SmoothSection,
 } from './components/SmoothMotion';
 import { SubjectSwitch } from './components/SubjectSwitch';
+import { RemedialModal } from './components/RemedialModal';
 import { TeacherPortal } from './components/TeacherPortal';
 import { isDsiMateriLink } from './data/dsiContent';
 import { type KaryaGallerySlug, resolveKaryaGallerySlug } from './data/karyaGalleries';
@@ -184,6 +186,10 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [heroZenMode, setHeroZenMode] = useState(false);
+  const [remedialModalOpen, setRemedialModalOpen] = useState<boolean>(
+    () => !initialRoute.isTeacher
+  );
 
   const scrollToSection = useCallback((sectionId: string) => {
     window.setTimeout(() => {
@@ -604,7 +610,7 @@ export default function App() {
         >
           {activePage === 'home' ? (
             <>
-              <section id="hero">
+              <section id="hero" className={heroZenMode ? 'zen-3d-active' : undefined}>
                 <div className="hero-media">
                   {!heroImgFailed ? (
                     <img
@@ -615,37 +621,16 @@ export default function App() {
                   ) : null}
                 </div>
                 <div className="hero-navy-scrim" />
-                <div className="hero-stars" aria-hidden="true">
-                  <span className="star-dot s1" />
-                  <span className="star-dot s2" />
-                  <span className="star-dot s3" />
-                  <span className="star-dot s4" />
-                  <span className="star-dot s5" />
-                  <span className="star-dot s6" />
-                </div>
-                <div className="hero-orbit-layer" aria-hidden="true">
-                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="hero-orbit-svg">
-                    <defs>
-                      <linearGradient id="attaufiqOrbitFade" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#F1B23A" stopOpacity="0" />
-                        <stop offset="35%" stopColor="#F1B23A" stopOpacity="0.95" />
-                        <stop offset="100%" stopColor="#FDD000" stopOpacity="0.85" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M12,92 C28,84 52,78 68,64 C80,53 86,32 92,14"
-                      fill="none"
-                      stroke="url(#attaufiqOrbitFade)"
-                      strokeWidth="0.6"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </svg>
-                  <StarburstNode className="node-main" />
-                  <StarburstNode className="node-top" />
-                  <StarburstNode className="node-left" />
-                </div>
+                <Hero3DScene
+                  zenMode={heroZenMode}
+                  onToggleZenMode={() => setHeroZenMode((prev) => !prev)}
+                  onNavigate={(target: Hero3DNavTarget) => {
+                    setHeroZenMode(false);
+                    navigateTo(target);
+                  }}
+                />
 
-                <div className="hero-center">
+                <div className={`hero-center${heroZenMode ? ' is-zen-hidden' : ''}`}>
                   <SmoothHeroItem delay={0.04}>
                     <div className="hero-eyebrow-gold">
                       <span>Islami · Future Ready · Lab ICT 1 Attaufiq Jambi</span>
@@ -761,6 +746,13 @@ export default function App() {
                       >
                         Tugas &amp; Kuis
                       </a>
+                      <button
+                        type="button"
+                        className="btn-hero-outline"
+                        onClick={() => setRemedialModalOpen(true)}
+                      >
+                        Info Remidial SMA
+                      </button>
                     </div>
                   </SmoothHeroItem>
                 </div>
@@ -1702,6 +1694,10 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <RemedialModal
+        open={remedialModalOpen}
+        onClose={() => setRemedialModalOpen(false)}
+      />
     </MotionConfig>
   );
 }
