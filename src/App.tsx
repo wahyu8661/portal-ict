@@ -14,7 +14,6 @@ import {
   SmoothSection,
 } from './components/SmoothMotion';
 import { SubjectSwitch } from './components/SubjectSwitch';
-import { RemedialModal } from './components/RemedialModal';
 import { TeacherPortal } from './components/TeacherPortal';
 import { isDsiMateriLink } from './data/dsiContent';
 import { type KaryaGallerySlug, resolveKaryaGallerySlug } from './data/karyaGalleries';
@@ -187,9 +186,6 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [heroZenMode, setHeroZenMode] = useState(false);
-  const [remedialModalOpen, setRemedialModalOpen] = useState<boolean>(
-    () => !initialRoute.isTeacher
-  );
 
   const scrollToSection = useCallback((sectionId: string) => {
     window.setTimeout(() => {
@@ -746,13 +742,6 @@ export default function App() {
                       >
                         Tugas &amp; Kuis
                       </a>
-                      <button
-                        type="button"
-                        className="btn-hero-outline"
-                        onClick={() => setRemedialModalOpen(true)}
-                      >
-                        Info Remidial SMA
-                      </button>
                     </div>
                   </SmoothHeroItem>
                 </div>
@@ -1694,10 +1683,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-      <RemedialModal
-        open={remedialModalOpen}
-        onClose={() => setRemedialModalOpen(false)}
-      />
     </MotionConfig>
   );
 }
