@@ -14,6 +14,8 @@ import {
   SmoothSection,
 } from './components/SmoothMotion';
 import { SubjectSwitch } from './components/SubjectSwitch';
+import { SemesterSwitch } from './components/SemesterSwitch';
+import { TahfizhCampModal } from './components/TahfizhCampModal';
 import { TeacherPortal } from './components/TeacherPortal';
 import { isDsiMateriLink } from './data/dsiContent';
 import { type KaryaGallerySlug, resolveKaryaGallerySlug } from './data/karyaGalleries';
@@ -33,6 +35,8 @@ import {
   type Mapel,
   type MateriItem,
   type NilaiItem,
+  normalizeSemester,
+  type Semester,
   STATUS_LABEL,
   statusKey,
   type TugasItem,
@@ -176,6 +180,8 @@ export default function App() {
   const [currentMapelKarya, setCurrentMapelKarya] = useState<Mapel>('Informatika');
   const [currentKelasMateri, setCurrentKelasMateri] = useState<string>('Kelas 10');
   const [currentKelasTugas, setCurrentKelasTugas] = useState<string>('Kelas 10');
+  const [currentSemesterMateri, setCurrentSemesterMateri] = useState<Semester>('Semester 1');
+  const [currentSemesterTugas, setCurrentSemesterTugas] = useState<Semester>('Semester 1');
   const [currentKaryaFilter, setCurrentKaryaFilter] = useState<string>('Semua');
 
   const [nisnInput, setNisnInput] = useState('');
@@ -186,6 +192,7 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [heroZenMode, setHeroZenMode] = useState(false);
+  const [showTahfizhModal, setShowTahfizhModal] = useState(true);
 
   const scrollToSection = useCallback((sectionId: string) => {
     window.setTimeout(() => {
@@ -309,11 +316,27 @@ export default function App() {
     };
   }, []);
 
-  const materiItems = useMemo(() => {
-    return materiAll
-      .filter((m) => m.Mapel === currentMapelMateri && m.Kelas === currentKelasMateri)
-      .sort((a, b) => (parseInt(a.Urutan || '', 10) || 0) - (parseInt(b.Urutan || '', 10) || 0));
+  const materiKelasPool = useMemo(() => {
+    return materiAll.filter(
+      (m) => m.Mapel === currentMapelMateri && m.Kelas === currentKelasMateri
+    );
   }, [materiAll, currentMapelMateri, currentKelasMateri]);
+
+  const materiSemesterCounts = useMemo<Record<Semester, number>>(() => {
+    let s1 = 0;
+    let s2 = 0;
+    materiKelasPool.forEach((m) => {
+      if (normalizeSemester(m.Semester) === 'Semester 2') s2 += 1;
+      else s1 += 1;
+    });
+    return { 'Semester 1': s1, 'Semester 2': s2 };
+  }, [materiKelasPool]);
+
+  const materiItems = useMemo(() => {
+    return materiKelasPool
+      .filter((m) => normalizeSemester(m.Semester) === currentSemesterMateri)
+      .sort((a, b) => (parseInt(a.Urutan || '', 10) || 0) - (parseInt(b.Urutan || '', 10) || 0));
+  }, [materiKelasPool, currentSemesterMateri]);
 
   const itSkillsItems = useMemo(() => {
     return [...itSkillsAll].sort(
@@ -321,9 +344,25 @@ export default function App() {
     );
   }, [itSkillsAll]);
 
-  const tugasItems = useMemo(() => {
-    return tugasAll.filter((t) => t.Mapel === currentMapelTugas && t.Kelas === currentKelasTugas);
+  const tugasKelasPool = useMemo(() => {
+    return tugasAll.filter(
+      (t) => t.Mapel === currentMapelTugas && t.Kelas === currentKelasTugas
+    );
   }, [tugasAll, currentMapelTugas, currentKelasTugas]);
+
+  const tugasSemesterCounts = useMemo<Record<Semester, number>>(() => {
+    let s1 = 0;
+    let s2 = 0;
+    tugasKelasPool.forEach((t) => {
+      if (normalizeSemester(t.Semester) === 'Semester 2') s2 += 1;
+      else s1 += 1;
+    });
+    return { 'Semester 1': s1, 'Semester 2': s2 };
+  }, [tugasKelasPool]);
+
+  const tugasItems = useMemo(() => {
+    return tugasKelasPool.filter((t) => normalizeSemester(t.Semester) === currentSemesterTugas);
+  }, [tugasKelasPool, currentSemesterTugas]);
 
   const karyaCategories = useMemo(() => {
     const unique = Array.from(
@@ -987,7 +1026,14 @@ export default function App() {
 
           <section id="materi" className="subpage-body">
             <div className="container">
-              <SubjectSwitch value={currentMapelMateri} onChange={setCurrentMapelMateri} />
+              <div className="filter-controls-row">
+                <SubjectSwitch value={currentMapelMateri} onChange={setCurrentMapelMateri} />
+                <SemesterSwitch
+                  value={currentSemesterMateri}
+                  onChange={setCurrentSemesterMateri}
+                  counts={materiSemesterCounts}
+                />
+              </div>
               <div className="tabs">
                 {KELAS_LIST.map((kelas) => (
                   <button
@@ -1005,7 +1051,7 @@ export default function App() {
                 <span className="arrow">→</span>
               </div>
               <SmoothGrid
-                filterKey={`materi-${currentMapelMateri}-${currentKelasMateri}-${materiItems.length}`}
+                filterKey={`materi-${currentMapelMateri}-${currentKelasMateri}-${currentSemesterMateri}-${materiItems.length}`}
                 className="materi-grid"
               >
                 {materiItems.length === 0 ? (
@@ -1015,7 +1061,8 @@ export default function App() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, ease: SILKY_EASE }}
                   >
-                    Belum ada materi untuk {currentMapelMateri} · {currentKelasMateri}.
+                    Belum ada materi untuk {currentMapelMateri} · {currentKelasMateri} ·{' '}
+                    {currentSemesterMateri}.
                   </motion.p>
                 ) : (
                   materiItems.map((m, i) => {
@@ -1023,6 +1070,7 @@ export default function App() {
                       isDsiMateriLink(m.Link) ||
                       (m.Tag?.toUpperCase() === 'DSI' &&
                         m.Judul?.toLowerCase().includes('dampak sosial'));
+                    const semLabel = normalizeSemester(m.Semester);
                     return (
                       <SmoothCard
                         key={`${m.Judul || 'materi'}-${i}`}
@@ -1040,7 +1088,7 @@ export default function App() {
                       >
                         <CardMediaImage src={m.Image} />
                         <div className="materi-num">
-                          {String(i + 1).padStart(2, '0')} · {m.Kelas}
+                          {String(i + 1).padStart(2, '0')} · {m.Kelas} · {semLabel}
                         </div>
                         <h4>{m.Judul}</h4>
                         <p>{m.Deskripsi}</p>
@@ -1064,6 +1112,7 @@ export default function App() {
           onBackToMateri={() => {
             setCurrentMapelMateri('Informatika');
             setCurrentKelasMateri('Kelas 12');
+            setCurrentSemesterMateri('Semester 1');
             navigateTo('materi');
           }}
         />
@@ -1247,7 +1296,14 @@ export default function App() {
 
           <section id="tugas" className="subpage-body">
             <div className="container">
-              <SubjectSwitch value={currentMapelTugas} onChange={setCurrentMapelTugas} />
+              <div className="filter-controls-row">
+                <SubjectSwitch value={currentMapelTugas} onChange={setCurrentMapelTugas} />
+                <SemesterSwitch
+                  value={currentSemesterTugas}
+                  onChange={setCurrentSemesterTugas}
+                  counts={tugasSemesterCounts}
+                />
+              </div>
               <div className="tabs">
                 {KELAS_LIST.map((kelas) => (
                   <button
@@ -1265,7 +1321,7 @@ export default function App() {
                 <span className="arrow">→</span>
               </div>
               <SmoothGrid
-                filterKey={`tugas-${currentMapelTugas}-${currentKelasTugas}-${tugasItems.length}`}
+                filterKey={`tugas-${currentMapelTugas}-${currentKelasTugas}-${currentSemesterTugas}-${tugasItems.length}`}
                 className="materi-grid"
               >
                 {tugasItems.length === 0 ? (
@@ -1275,12 +1331,14 @@ export default function App() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, ease: SILKY_EASE }}
                   >
-                    Belum ada tugas/kuis untuk {currentMapelTugas} · {currentKelasTugas}.
+                    Belum ada tugas/kuis untuk {currentMapelTugas} · {currentKelasTugas} ·{' '}
+                    {currentSemesterTugas}.
                   </motion.p>
                 ) : (
                   tugasItems.map((t, i) => {
                     const sKey = statusKey(t.Status);
                     const jenisLabel = t.Jenis || 'Tugas';
+                    const semLabel = normalizeSemester(t.Semester);
                     return (
                       <SmoothCard
                         key={`${t.Judul || 'tugas'}-${i}`}
@@ -1291,7 +1349,8 @@ export default function App() {
                         <CardMediaImage src={t.Image} />
                         <div className="tugas-top-row">
                           <div className="materi-num">
-                            {t.Kelas} · {t['Info Waktu'] || ''}
+                            {t.Kelas} · {semLabel}
+                            {t['Info Waktu'] ? ` · ${t['Info Waktu']}` : ''}
                           </div>
                           <div className="tugas-pills">
                             <span
@@ -1683,6 +1742,11 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      <TahfizhCampModal
+        open={showTahfizhModal}
+        onClose={() => setShowTahfizhModal(false)}
+      />
     </MotionConfig>
   );
 }

@@ -9,6 +9,7 @@ import {
   type MateriItem,
   type NilaiItem,
   normalizeKelas,
+  normalizeSemester,
   SHEET_URLS,
   type TugasItem,
 } from './sheets';
@@ -51,6 +52,34 @@ export interface PortalLoadResult {
   sources: Record<CoreTableName, DataSourceMode>;
 }
 
+export const SUPABASE_SEMESTER_MIGRATION_SQL = `-- ============================================================================
+-- Migrasi Kolom Semester (Semester 1 / Semester 2)
+-- Jalankan skrip ini di Supabase Dashboard > SQL Editor > New Query
+-- Semua data materi & tugas/kuis yang sudah ada otomatis masuk ke Semester 1
+-- ============================================================================
+
+alter table public.materi
+  add column if not exists semester text not null default 'Semester 1';
+
+update public.materi
+  set semester = 'Semester 1'
+  where semester is null or trim(semester) = '';
+
+alter table public.tugas
+  add column if not exists semester text not null default 'Semester 1';
+
+update public.tugas
+  set semester = 'Semester 1'
+  where semester is null or trim(semester) = '';
+
+create index if not exists idx_materi_mapel_kelas_sem
+  on public.materi (mapel, kelas, semester, urutan);
+create index if not exists idx_tugas_mapel_kelas_sem
+  on public.tugas (mapel, kelas, semester);
+
+notify pgrst, 'reload schema';
+`;
+
 export const SUPABASE_SCHEMA_SQL = `-- ============================================================================
 -- Skema Database Pembelajaran Informatika & KKA (SMP–SMA Attaufiq Jambi)
 -- Jalankan skrip ini di Supabase Dashboard > SQL Editor > New Query
@@ -60,6 +89,7 @@ create table if not exists public.materi (
   id bigserial primary key,
   mapel text not null,
   kelas text not null,
+  semester text not null default 'Semester 1',
   urutan integer not null default 1,
   judul text not null,
   deskripsi text default '',
@@ -68,6 +98,12 @@ create table if not exists public.materi (
   image text default '',
   created_at timestamptz not null default now()
 );
+
+alter table public.materi
+  add column if not exists semester text not null default 'Semester 1';
+update public.materi
+  set semester = 'Semester 1'
+  where semester is null or trim(semester) = '';
 
 create table if not exists public.it_skills (
   id bigserial primary key,
@@ -89,6 +125,7 @@ create table if not exists public.tugas (
   id bigserial primary key,
   mapel text not null,
   kelas text not null,
+  semester text not null default 'Semester 1',
   jenis text not null default 'Tugas',
   judul text not null,
   deskripsi text default '',
@@ -98,6 +135,12 @@ create table if not exists public.tugas (
   image text default '',
   created_at timestamptz not null default now()
 );
+
+alter table public.tugas
+  add column if not exists semester text not null default 'Semester 1';
+update public.tugas
+  set semester = 'Semester 1'
+  where semester is null or trim(semester) = '';
 
 create table if not exists public.nilai (
   id bigserial primary key,
@@ -135,9 +178,11 @@ create table if not exists public.info (
 
 -- Indeks untuk mempercepat filter per mapel, kelas, dan pencarian NISN
 create index if not exists idx_materi_mapel_kelas on public.materi (mapel, kelas, urutan);
+create index if not exists idx_materi_mapel_kelas_sem on public.materi (mapel, kelas, semester, urutan);
 drop index if exists public.idx_it_skills_mapel_kelas;
 create index if not exists idx_it_skills_urutan on public.it_skills (urutan, id);
 create index if not exists idx_tugas_mapel_kelas on public.tugas (mapel, kelas);
+create index if not exists idx_tugas_mapel_kelas_sem on public.tugas (mapel, kelas, semester);
 create index if not exists idx_nilai_nisn_mapel on public.nilai (nisn, mapel);
 create index if not exists idx_karya_mapel_kat on public.karya (mapel, kategori);
 
@@ -186,10 +231,11 @@ create policy "portal_read_info" on public.info for select using (true);
 create policy "guru_write_info" on public.info for all to authenticated using (true) with check (true);
 
 -- Tambahkan modul interaktif Dampak Sosial Informatika (Informatika Kelas 12) jika belum ada
-insert into public.materi (mapel, kelas, urutan, judul, deskripsi, tag, link, image)
+insert into public.materi (mapel, kelas, semester, urutan, judul, deskripsi, tag, link, image)
 select
   'Informatika',
   'Kelas 12',
+  'Semester 1',
   4,
   'Dampak sosial informatika',
   'yuk pelajari tentang dunia informatika di lingkup yang lebih luas di dunia nyata',
@@ -247,6 +293,7 @@ function mapDbToMateri(r: Record<string, unknown>): MateriItem {
     id: Number(r.id),
     Mapel: String(r.mapel ?? ''),
     Kelas: normalizeKelas(String(r.kelas ?? '')),
+    Semester: normalizeSemester(String(r.semester ?? '')),
     Urutan: String(r.urutan ?? 1),
     Judul: String(r.judul ?? ''),
     Deskripsi: String(r.deskripsi ?? ''),
@@ -257,9 +304,11 @@ function mapDbToMateri(r: Record<string, unknown>): MateriItem {
 }
 
 function mapMateriToDb(item: MateriItem, normalize = true) {
+  const rawSemester = item.Semester || (item as Record<string, string>).semester || '';
   return {
     mapel: (item.Mapel || 'Informatika').trim(),
     kelas: normalize ? normalizeKelas(item.Kelas || 'Kelas 10') : (item.Kelas || '').trim(),
+    semester: normalizeSemester(rawSemester),
     urutan: parseInt(String(item.Urutan || '1'), 10) || 1,
     judul: (item.Judul || '').trim(),
     deskripsi: (item.Deskripsi || '').trim(),
@@ -297,6 +346,7 @@ function mapDbToTugas(r: Record<string, unknown>): TugasItem {
     id: Number(r.id),
     Mapel: String(r.mapel ?? ''),
     Kelas: normalizeKelas(String(r.kelas ?? '')),
+    Semester: normalizeSemester(String(r.semester ?? '')),
     Jenis: String(r.jenis ?? 'Tugas'),
     Judul: String(r.judul ?? ''),
     Deskripsi: String(r.deskripsi ?? ''),
@@ -317,10 +367,12 @@ function mapTugasToDb(item: TugasItem, normalize = true) {
         : normalize && rawJenis.toLowerCase() === 'tugas'
           ? 'Tugas'
           : rawJenis || 'Tugas';
+  const rawSemester = item.Semester || (item as Record<string, string>).semester || '';
 
   return {
     mapel: (item.Mapel || 'Informatika').trim(),
     kelas: normalize ? normalizeKelas(item.Kelas || 'Kelas 10') : (item.Kelas || '').trim(),
+    semester: normalizeSemester(rawSemester),
     jenis: normalizedJenis,
     judul: (item.Judul || '').trim(),
     deskripsi: (item.Deskripsi || '').trim(),
@@ -529,7 +581,12 @@ export async function loadPortalData(): Promise<PortalLoadResult> {
 
   const rMateri = pick(sbMateri, shMateri);
 
-  const hasDsiModule = rMateri.items.some(
+  const normalizedMateriItems: MateriItem[] = rMateri.items.map((m) => ({
+    ...m,
+    Semester: normalizeSemester(m.Semester || (m as Record<string, string>).semester),
+  }));
+
+  const hasDsiModule = normalizedMateriItems.some(
     (m) =>
       m.Mapel === DSI_MODULE_META.mapel &&
       normalizeKelas(m.Kelas || '') === DSI_MODULE_META.kelas &&
@@ -539,7 +596,7 @@ export async function loadPortalData(): Promise<PortalLoadResult> {
   );
 
   const mergedMateri: MateriItem[] = hasDsiModule
-    ? rMateri.items.map((m) => {
+    ? normalizedMateriItems.map((m) => {
         const isDsiRow =
           m.Mapel === DSI_MODULE_META.mapel &&
           normalizeKelas(m.Kelas || '') === DSI_MODULE_META.kelas &&
@@ -549,14 +606,16 @@ export async function loadPortalData(): Promise<PortalLoadResult> {
         if (!isDsiRow) return m;
         return {
           ...m,
+          Semester: m.Semester || DSI_MODULE_META.semester,
           Link: m.Link && m.Link.trim() ? m.Link : DSI_MODULE_META.link,
         };
       })
     : [
-        ...rMateri.items,
+        ...normalizedMateriItems,
         {
           Mapel: DSI_MODULE_META.mapel,
           Kelas: DSI_MODULE_META.kelas,
+          Semester: DSI_MODULE_META.semester,
           Urutan: DSI_MODULE_META.urutan,
           Judul: DSI_MODULE_META.judul,
           Deskripsi: DSI_MODULE_META.deskripsi,
@@ -570,6 +629,10 @@ export async function loadPortalData(): Promise<PortalLoadResult> {
     ? { items: sbItSkills.rows, mode: 'supabase' as DataSourceMode }
     : { items: [] as ItSkillItem[], mode: 'empty' as DataSourceMode };
   const rTugas = pick(sbTugas, shTugas);
+  const normalizedTugasItems: TugasItem[] = rTugas.items.map((t) => ({
+    ...t,
+    Semester: normalizeSemester(t.Semester || (t as Record<string, string>).semester),
+  }));
   const rNilai = pick(sbNilai, shNilai);
   const rKarya = pick(sbKarya, shKarya);
   const rInfo = pick(sbInfo, shInfo);
@@ -577,7 +640,7 @@ export async function loadPortalData(): Promise<PortalLoadResult> {
   return {
     materi: mergedMateri,
     itSkills: rItSkills.items,
-    tugas: rTugas.items,
+    tugas: normalizedTugasItems,
     nilai: rNilai.items,
     karya: rKarya.items,
     info: rInfo.items,
@@ -626,6 +689,20 @@ export async function checkSupabaseTables(): Promise<TableStatus[]> {
   );
 }
 
+export async function checkSemesterColumns(): Promise<{
+  materi: boolean;
+  tugas: boolean;
+}> {
+  const [mRes, tRes] = await Promise.all([
+    supabase.from('materi').select('semester').limit(1),
+    supabase.from('tugas').select('semester').limit(1),
+  ]);
+  return {
+    materi: !mRes.error,
+    tugas: !tRes.error,
+  };
+}
+
 // ---------- Spreadsheet Analyzer ----------
 
 const SHEET_URL_BY_TABLE: Record<SheetTableName, string> = {
@@ -657,7 +734,7 @@ export async function analyzeSpreadsheetData(): Promise<SheetTableAnalysis[]> {
       });
 
       const distinctValues: Record<string, string[]> = {};
-      ['Mapel', 'Kelas', 'kelas', 'Jenis', 'Status', 'Kategori'].forEach((col) => {
+      ['Mapel', 'Kelas', 'kelas', 'Semester', 'semester', 'Jenis', 'Status', 'Kategori'].forEach((col) => {
         if (headers.includes(col)) {
           distinctValues[col] = Array.from(
             new Set(rows.map((r) => (r[col] || '').trim()))
@@ -666,6 +743,11 @@ export async function analyzeSpreadsheetData(): Promise<SheetTableAnalysis[]> {
       });
 
       const anomalies: string[] = [];
+      if ((table === 'materi' || table === 'tugas') && !headers.includes('Semester') && !headers.includes('semester')) {
+        anomalies.push(
+          'Kolom "Semester" belum ada di sheet; seluruh data otomatis dikelompokkan ke "Semester 1" saat migrasi.'
+        );
+      }
       if (headers.includes('Kelas')) {
         const nonStandardKelas = distinctValues['Kelas']?.filter(
           (k) => k && k !== normalizeKelas(k)
@@ -716,6 +798,17 @@ export async function analyzeSpreadsheetData(): Promise<SheetTableAnalysis[]> {
 
 // ---------- Migration (Google Sheets -> Supabase) ----------
 
+function isMissingSemesterColumnError(msg?: string): boolean {
+  if (!msg) return false;
+  return /semester/i.test(msg) && /(column|schema cache|not find)/i.test(msg);
+}
+
+function stripSemester(row: Record<string, unknown>): Record<string, unknown> {
+  const copy = { ...row };
+  delete copy.semester;
+  return copy;
+}
+
 export async function migrateTableToSupabase(
   table: TableName,
   rows: Record<string, string>[],
@@ -744,7 +837,16 @@ export async function migrateTableToSupabase(
   let inserted = 0;
   for (let i = 0; i < payload.length; i += BATCH) {
     const chunk = payload.slice(i, i + BATCH);
-    const { error } = await supabase.from(table).insert(chunk);
+    let { error } = await supabase.from(table).insert(chunk);
+    if (
+      error &&
+      (table === 'materi' || table === 'tugas') &&
+      isMissingSemesterColumnError(error.message) &&
+      chunk.every((c) => c.semester !== 'Semester 2')
+    ) {
+      const retry = await supabase.from(table).insert(chunk.map(stripSemester));
+      error = retry.error;
+    }
     if (error) {
       return { inserted, error: error.message };
     }
@@ -789,7 +891,17 @@ export async function createSupabaseRow(
     payload = mapKetikCepatToDb(item as KetikCepatSheetItem, true);
   } else payload = mapInfoToDb(item as InfoItem);
 
-  const { error } = await supabase.from(table).insert(payload);
+  let { error } = await supabase.from(table).insert(payload);
+  if (error && (table === 'materi' || table === 'tugas') && isMissingSemesterColumnError(error.message)) {
+    if (payload.semester === 'Semester 2') {
+      return {
+        error:
+          'Kolom "semester" belum ada di Supabase. Jalankan "Salin SQL Kolom Semester" di Supabase SQL Editor terlebih dahulu sebelum menyimpan data Semester 2.',
+      };
+    }
+    const retry = await supabase.from(table).insert(stripSemester(payload));
+    error = retry.error;
+  }
   return { error: error?.message };
 }
 
@@ -826,7 +938,17 @@ export async function updateSupabaseRow(
     };
   } else payload = mapInfoToDb(item as InfoItem);
 
-  const { error } = await supabase.from(table).update(payload).eq('id', id);
+  let { error } = await supabase.from(table).update(payload).eq('id', id);
+  if (error && (table === 'materi' || table === 'tugas') && isMissingSemesterColumnError(error.message)) {
+    if (payload.semester === 'Semester 2') {
+      return {
+        error:
+          'Kolom "semester" belum ada di Supabase. Jalankan "Salin SQL Kolom Semester" di Supabase SQL Editor terlebih dahulu sebelum memindahkan data ke Semester 2.',
+      };
+    }
+    const retry = await supabase.from(table).update(stripSemester(payload)).eq('id', id);
+    error = retry.error;
+  }
   return { error: error?.message };
 }
 

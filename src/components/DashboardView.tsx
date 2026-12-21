@@ -23,10 +23,13 @@ import {
   type Mapel,
   type MateriItem,
   type NilaiItem,
+  normalizeSemester,
+  SEMESTER_LIST,
   type TugasItem,
 } from '../data/sheets';
 import {
   analyzeSpreadsheetData,
+  checkSemesterColumns,
   checkSupabaseTables,
   createSupabaseRow,
   deleteSupabaseRow,
@@ -35,6 +38,7 @@ import {
   type SheetTableAnalysis,
   type SheetTableName,
   SUPABASE_SCHEMA_SQL,
+  SUPABASE_SEMESTER_MIGRATION_SQL,
   type TableName,
   type TableStatus,
   updateSupabaseRow,
@@ -107,6 +111,7 @@ function createEmptyForm(table: TableName): Record<string, string> {
     return {
       Mapel: 'Informatika',
       Kelas: 'Kelas 10',
+      Semester: 'Semester 1',
       Urutan: '1',
       Judul: '',
       Deskripsi: '',
@@ -129,6 +134,7 @@ function createEmptyForm(table: TableName): Record<string, string> {
     return {
       Mapel: 'Informatika',
       Kelas: 'Kelas 10',
+      Semester: 'Semester 1',
       Jenis: 'Tugas',
       Status: 'Belum dikerjakan',
       'Info Waktu': '',
@@ -205,12 +211,18 @@ export function DashboardView({
   const [searchTerm, setSearchTerm] = useState('');
   const [filterMapel, setFilterMapel] = useState<string>('Semua');
   const [filterKelas, setFilterKelas] = useState<string>('Semua');
+  const [filterSemester, setFilterSemester] = useState<string>('Semua');
 
   // Migration & Analysis State
   const [analyses, setAnalyses] = useState<SheetTableAnalysis[]>([]);
   const [analyzing, setAnalyzing] = useState(false);
   const [selectedAnalysisTab, setSelectedAnalysisTab] = useState<SheetTableName>('materi');
   const [sqlCopied, setSqlCopied] = useState(false);
+  const [semesterSqlCopied, setSemesterSqlCopied] = useState(false);
+  const [semesterColStatus, setSemesterColStatus] = useState<{
+    materi: boolean;
+    tugas: boolean;
+  } | null>(null);
   const [selectedMigrateTables, setSelectedMigrateTables] = useState<Record<SheetTableName, boolean>>({
     materi: true,
     tugas: true,
@@ -228,8 +240,12 @@ export function DashboardView({
 
   const refreshTableStatuses = useCallback(async () => {
     setCheckingTables(true);
-    const statuses = await checkSupabaseTables();
+    const [statuses, semStatus] = await Promise.all([
+      checkSupabaseTables(),
+      checkSemesterColumns(),
+    ]);
     setTableStatuses(statuses);
+    setSemesterColStatus(semStatus);
     setCheckingTables(false);
   }, []);
 
@@ -266,6 +282,7 @@ export function DashboardView({
     setSearchTerm('');
     setFilterMapel('Semua');
     setFilterKelas('Semua');
+    setFilterSemester('Semua');
     loadActiveTableRows(activeTable);
   }, [activeTable, loadActiveTableRows]);
 
@@ -319,7 +336,11 @@ export function DashboardView({
     setEditingId(id);
     const nextForm = createEmptyForm(activeTable);
     Object.keys(nextForm).forEach((k) => {
-      nextForm[k] = String(row[k] ?? nextForm[k] ?? '');
+      if (k === 'Semester') {
+        nextForm[k] = normalizeSemester(String(row[k] ?? ''));
+      } else {
+        nextForm[k] = String(row[k] ?? nextForm[k] ?? '');
+      }
     });
     setFormState(nextForm);
     setFeedback(null);
@@ -351,10 +372,17 @@ export function DashboardView({
       if (filterKelas !== 'Semua' && 'Kelas' in r && String(r.Kelas || '') !== filterKelas) {
         return false;
       }
+      if (
+        filterSemester !== 'Semua' &&
+        (activeTable === 'materi' || activeTable === 'tugas') &&
+        normalizeSemester(String(r.Semester || '')) !== filterSemester
+      ) {
+        return false;
+      }
       if (!q) return true;
       return Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(q));
     });
-  }, [rows, searchTerm, filterMapel, filterKelas]);
+  }, [rows, searchTerm, filterMapel, filterKelas, filterSemester, activeTable]);
 
   async function handleCopySql() {
     try {
@@ -363,6 +391,16 @@ export function DashboardView({
       setTimeout(() => setSqlCopied(false), 2500);
     } catch {
       setSqlCopied(false);
+    }
+  }
+
+  async function handleCopySemesterSql() {
+    try {
+      await navigator.clipboard.writeText(SUPABASE_SEMESTER_MIGRATION_SQL);
+      setSemesterSqlCopied(true);
+      setTimeout(() => setSemesterSqlCopied(false), 2500);
+    } catch {
+      setSemesterSqlCopied(false);
     }
   }
 
@@ -493,6 +531,47 @@ export function DashboardView({
                   Buka Panduan Setup &amp; Migrasi →
                 </button>
               </div>
+            ) : (activeTable === 'materi' || activeTable === 'tugas') &&
+              semesterColStatus &&
+              (!semesterColStatus.materi || !semesterColStatus.tugas) ? (
+              <div className="dash-alert warn">
+                <AlertTriangle size={20} />
+                <div className="dash-alert-body">
+                  <strong>
+                    Kolom <code>semester</code> belum ditambahkan di tabel{' '}
+                    <code>
+                      {!semesterColStatus.materi && !semesterColStatus.tugas
+                        ? 'materi & tugas'
+                        : !semesterColStatus.materi
+                          ? 'materi'
+                          : 'tugas'}
+                    </code>{' '}
+                    Supabase.
+                  </strong>
+                  <p>
+                    Saat ini seluruh data sudah otomatis tampil di <strong>Semester 1</strong>.
+                    Untuk mulai menambahkan data <strong>Semester 2</strong>, salin &amp; jalankan
+                    SQL kolom semester di <strong>Supabase Dashboard → SQL Editor</strong>.
+                  </p>
+                </div>
+                <div className="dash-btn-row">
+                  <button type="button" className="btn-primary" onClick={handleCopySemesterSql}>
+                    <Copy size={15} />
+                    <span>
+                      {semesterSqlCopied ? 'SQL Semester Tersalin!' : 'Salin SQL Kolom Semester'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={refreshTableStatuses}
+                    disabled={checkingTables}
+                  >
+                    <RefreshCw size={15} className={checkingTables ? 'spin' : ''} />
+                    <span>Cek Ulang</span>
+                  </button>
+                </div>
+              </div>
             ) : null}
 
             <div className="dash-crud-grid">
@@ -532,33 +611,47 @@ export function DashboardView({
                 {(activeTable === 'materi' || activeTable === 'it_skills') && (
                   <>
                     {activeTable === 'materi' && (
-                      <div className="dash-row-2">
-                        <div>
-                          <label htmlFor="f-mapel">Mapel</label>
-                          <select
-                            id="f-mapel"
-                            value={formState.Mapel}
-                            onChange={(e) => updateField('Mapel', e.target.value as Mapel)}
-                          >
-                            <option value="Informatika">Informatika</option>
-                            <option value="KKA">KKA</option>
-                          </select>
+                      <>
+                        <div className="dash-row-2">
+                          <div>
+                            <label htmlFor="f-mapel">Mapel</label>
+                            <select
+                              id="f-mapel"
+                              value={formState.Mapel}
+                              onChange={(e) => updateField('Mapel', e.target.value as Mapel)}
+                            >
+                              <option value="Informatika">Informatika</option>
+                              <option value="KKA">KKA</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label htmlFor="f-kelas">Kelas</label>
+                            <select
+                              id="f-kelas"
+                              value={formState.Kelas}
+                              onChange={(e) => updateField('Kelas', e.target.value)}
+                            >
+                              {KELAS_LIST.map((k) => (
+                                <option key={k} value={k}>
+                                  {k}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                         </div>
-                        <div>
-                          <label htmlFor="f-kelas">Kelas</label>
-                          <select
-                            id="f-kelas"
-                            value={formState.Kelas}
-                            onChange={(e) => updateField('Kelas', e.target.value)}
-                          >
-                            {KELAS_LIST.map((k) => (
-                              <option key={k} value={k}>
-                                {k}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
+                        <label htmlFor="f-semester">Semester</label>
+                        <select
+                          id="f-semester"
+                          value={formState.Semester || 'Semester 1'}
+                          onChange={(e) => updateField('Semester', e.target.value)}
+                        >
+                          {SEMESTER_LIST.map((sem) => (
+                            <option key={sem} value={sem}>
+                              {sem}
+                            </option>
+                          ))}
+                        </select>
+                      </>
                     )}
                     <div className="dash-row-2">
                       <div>
@@ -673,6 +766,18 @@ export function DashboardView({
                         </select>
                       </div>
                     </div>
+                    <label htmlFor="t-semester">Semester</label>
+                    <select
+                      id="t-semester"
+                      value={formState.Semester || 'Semester 1'}
+                      onChange={(e) => updateField('Semester', e.target.value)}
+                    >
+                      {SEMESTER_LIST.map((sem) => (
+                        <option key={sem} value={sem}>
+                          {sem}
+                        </option>
+                      ))}
+                    </select>
                     <div className="dash-row-2">
                       <div>
                         <label htmlFor="t-jenis">Jenis</label>
@@ -1088,6 +1193,20 @@ export function DashboardView({
                           </option>
                         ))}
                       </select>
+                      {(activeTable === 'materi' || activeTable === 'tugas') && (
+                        <select
+                          aria-label="Filter Semester"
+                          value={filterSemester}
+                          onChange={(e) => setFilterSemester(e.target.value)}
+                        >
+                          <option value="Semua">Semua Semester</option>
+                          {SEMESTER_LIST.map((sem) => (
+                            <option key={sem} value={sem}>
+                              {sem}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                     </>
                   )}
                   <button
@@ -1124,7 +1243,7 @@ export function DashboardView({
                         <tr>
                           {activeTable === 'materi' && (
                             <>
-                              <th>Mapel / Kelas</th>
+                              <th>Mapel / Kelas / Semester</th>
                               <th>Urutan &amp; Judul</th>
                               <th>Tag</th>
                               <th>Aksi</th>
@@ -1140,7 +1259,7 @@ export function DashboardView({
                           )}
                           {activeTable === 'tugas' && (
                             <>
-                              <th>Mapel / Kelas</th>
+                              <th>Mapel / Kelas / Semester</th>
                               <th>Jenis &amp; Judul</th>
                               <th>Status</th>
                               <th>Aksi</th>
@@ -1189,7 +1308,10 @@ export function DashboardView({
                                 <>
                                   <td>
                                     <strong>{String(row.Mapel || '')}</strong>
-                                    <div className="dash-cell-sub">{String(row.Kelas || '')}</div>
+                                    <div className="dash-cell-sub">
+                                      {String(row.Kelas || '')} ·{' '}
+                                      {normalizeSemester(String(row.Semester || ''))}
+                                    </div>
                                   </td>
                                   <td>
                                     <span className="dash-mono-tag">#{String(row.Urutan || 1)}</span>{' '}
@@ -1219,7 +1341,10 @@ export function DashboardView({
                                 <>
                                   <td>
                                     <strong>{String(row.Mapel || '')}</strong>
-                                    <div className="dash-cell-sub">{String(row.Kelas || '')}</div>
+                                    <div className="dash-cell-sub">
+                                      {String(row.Kelas || '')} ·{' '}
+                                      {normalizeSemester(String(row.Semester || ''))}
+                                    </div>
                                   </td>
                                   <td>
                                     <span className="dash-mono-tag">{String(row.Jenis || 'Tugas')}</span>{' '}
@@ -1472,6 +1597,12 @@ export function DashboardView({
                   </p>
                 </div>
                 <div className="dash-btn-row">
+                  <button type="button" className="btn-ghost" onClick={handleCopySemesterSql}>
+                    <Copy size={15} />
+                    <span>
+                      {semesterSqlCopied ? 'SQL Semester Tersalin!' : 'Salin SQL Kolom Semester'}
+                    </span>
+                  </button>
                   <button type="button" className="btn-ghost" onClick={handleCopySql}>
                     <Copy size={15} />
                     <span>{sqlCopied ? 'SQL Tersalin!' : 'Salin Skrip SQL'}</span>
@@ -1495,7 +1626,17 @@ export function DashboardView({
                     className={`dash-status-chip ${st.exists ? 'ready' : 'pending'}`}
                   >
                     <strong>public.{st.table}</strong>
-                    <span>{st.exists ? `Siap (${st.count} baris)` : 'Belum dibuat'}</span>
+                    <span>
+                      {st.exists
+                        ? `Siap (${st.count} baris${
+                            (st.table === 'materi' || st.table === 'tugas') && semesterColStatus
+                              ? semesterColStatus[st.table]
+                                ? ' · semester aktif'
+                                : ' · belum ada kolom semester'
+                              : ''
+                          })`
+                        : 'Belum dibuat'}
+                    </span>
                   </div>
                 ))}
               </div>

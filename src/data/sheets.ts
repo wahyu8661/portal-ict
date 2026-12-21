@@ -1,10 +1,12 @@
 export type Mapel = 'Informatika' | 'KKA';
+export type Semester = 'Semester 1' | 'Semester 2';
 export type StatusKey = 'todo' | 'review' | 'done';
 
 export interface MateriItem {
   id?: number;
   Mapel?: string;
   Kelas?: string;
+  Semester?: string;
   Urutan?: string;
   Judul?: string;
   Deskripsi?: string;
@@ -27,6 +29,7 @@ export interface TugasItem {
   id?: number;
   Mapel?: string;
   Kelas?: string;
+  Semester?: string;
   'Info Waktu'?: string;
   Jenis?: string;
   Status?: string;
@@ -112,6 +115,24 @@ export const KELAS_LIST = [
   'Kelas 11',
   'Kelas 12',
 ];
+
+export const SEMESTER_LIST: Semester[] = ['Semester 1', 'Semester 2'];
+
+export function normalizeSemester(raw?: string): Semester {
+  const lower = (raw || '').trim().toLowerCase();
+  if (
+    lower === '2' ||
+    lower === 'semester 2' ||
+    lower === 'sem 2' ||
+    lower === 'smt 2' ||
+    lower === 'genap' ||
+    lower.includes('semester 2') ||
+    lower.includes('genap')
+  ) {
+    return 'Semester 2';
+  }
+  return 'Semester 1';
+}
 
 export const STATUS_LABEL: Record<StatusKey, string> = {
   todo: 'Belum dikerjakan',

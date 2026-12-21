@@ -66,6 +66,7 @@ export interface DsiTpItem {
 export const DSI_MODULE_META = {
   mapel: 'Informatika',
   kelas: 'Kelas 12',
+  semester: 'Semester 1',
   urutan: '4',
   judul: 'Dampak sosial informatika',
   deskripsi: 'yuk pelajari tentang dunia informatika di lingkup yang lebih luas di dunia nyata',
