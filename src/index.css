@@ -7600,6 +7600,104 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
   background: var(--bg);
 }
 
+/* Infografis Ketentuan Format Vlog */
+.tc-vlog-graphic {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem;
+  margin-bottom: 0.8rem;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(0, 161, 233, 0.24);
+  box-shadow: 0 6px 18px rgba(11, 26, 99, 0.06);
+}
+
+.tc-vlog-frame-wrap {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-vlog-frame-svg {
+  width: 74px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(11, 26, 99, 0.2));
+}
+
+.tc-vlog-specs {
+  flex: 1;
+  min-width: 0;
+}
+
+.tc-vlog-specs-title {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0369A1;
+  margin-bottom: 0.5rem;
+}
+
+.tc-vlog-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+}
+
+.tc-vlog-spec {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.46rem 0.55rem;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.tc-vlog-spec-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(16, 35, 128, 0.09);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tc-vlog-spec-ico.gold {
+  background: rgba(253, 208, 0, 0.28);
+  color: var(--navy-dark);
+}
+
+.tc-vlog-spec-val {
+  display: block;
+  font-family: var(--disp);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--navy-dark);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tc-vlog-spec-lbl {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.2;
+  margin-top: 0.08rem;
+  white-space: nowrap;
+}
+
 @media (max-width: 520px) {
   .tc-modal-header {
     padding: 1.15rem 1.15rem 1.05rem;
@@ -7616,6 +7714,17 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
   }
   .tc-modal-item-content {
     width: 100%;
+  }
+  .tc-vlog-graphic {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.72rem;
+  }
+  .tc-vlog-frame-svg {
+    width: 72px;
+  }
+  .tc-vlog-specs-title {
+    text-align: center;
   }
   .tc-modal-footer {
     justify-content: stretch;

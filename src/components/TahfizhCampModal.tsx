@@ -1,6 +1,16 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BookOpen, ClipboardCheck, ExternalLink, Film, X } from 'lucide-react';
+import {
+  BookOpen,
+  ClipboardCheck,
+  Clock,
+  ExternalLink,
+  Film,
+  Gauge,
+  MonitorPlay,
+  Smartphone,
+  X,
+} from 'lucide-react';
 import { SILKY_EASE } from './SmoothMotion';
 
 export const TAHFIZH_CAMP_EVALUASI_URL =
@@ -112,6 +122,91 @@ export function TahfizhCampModal({ open, onClose }: TahfizhCampModalProps) {
                   <div className="tc-modal-item-content">
                     <h3>Bahan Vlog Tahfizh Camp</h3>
                     <p>Akses folder Google Drive berisi dokumentasi dan bahan pembuatan vlog.</p>
+
+                    <div className="tc-vlog-graphic" aria-label="Ketentuan format vlog: tegak portrait 9:16, resolusi 720p, 30 fps, durasi minimal 1,5 menit">
+                      <div className="tc-vlog-frame-wrap" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 88 144"
+                          className="tc-vlog-frame-svg"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <defs>
+                            <linearGradient id="tcFrameBg" x1="0" y1="0" x2="88" y2="144" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stopColor="#0B1A63" />
+                              <stop offset="100%" stopColor="#1734A8" />
+                            </linearGradient>
+                          </defs>
+                          <rect x="3" y="3" width="82" height="138" rx="14" fill="url(#tcFrameBg)" stroke="#FDD000" strokeWidth="2.5" />
+                          <rect x="31" y="10" width="26" height="4" rx="2" fill="rgba(255,255,255,0.28)" />
+                          {/* Viewfinder corners */}
+                          <path d="M16 32V24H24" stroke="#00A1E9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M72 32V24H64" stroke="#00A1E9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M16 106V114H24" stroke="#00A1E9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M72 106V114H64" stroke="#00A1E9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          {/* Ratio label */}
+                          <text x="44" y="42" textAnchor="middle" fill="#FDD000" fontSize="11" fontWeight="800" fontFamily="monospace">
+                            9:16
+                          </text>
+                          {/* Play circle */}
+                          <circle cx="44" cy="70" r="16" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" />
+                          <path d="M40 63L52 70L40 77V63Z" fill="#FDD000" />
+                          {/* Resolution / FPS micro tag */}
+                          <text x="44" y="102" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontWeight="700" fontFamily="monospace">
+                            720p · 30fps
+                          </text>
+                          {/* Progress timeline */}
+                          <rect x="16" y="122" width="56" height="4" rx="2" fill="rgba(255,255,255,0.2)" />
+                          <rect x="16" y="122" width="40" height="4" rx="2" fill="#FDD000" />
+                          <text x="44" y="135" textAnchor="middle" fill="#9BD8FF" fontSize="7.5" fontWeight="700" fontFamily="monospace">
+                            ≥ 01:30
+                          </text>
+                        </svg>
+                      </div>
+
+                      <div className="tc-vlog-specs">
+                        <div className="tc-vlog-specs-title">Ketentuan Format Video</div>
+                        <div className="tc-vlog-spec-grid">
+                          <div className="tc-vlog-spec">
+                            <span className="tc-vlog-spec-ico" aria-hidden="true">
+                              <Smartphone size={15} strokeWidth={2.3} />
+                            </span>
+                            <div>
+                              <span className="tc-vlog-spec-val">Portrait</span>
+                              <span className="tc-vlog-spec-lbl">Tegak · 9:16</span>
+                            </div>
+                          </div>
+                          <div className="tc-vlog-spec">
+                            <span className="tc-vlog-spec-ico" aria-hidden="true">
+                              <MonitorPlay size={15} strokeWidth={2.3} />
+                            </span>
+                            <div>
+                              <span className="tc-vlog-spec-val">720p HD</span>
+                              <span className="tc-vlog-spec-lbl">720 × 1280</span>
+                            </div>
+                          </div>
+                          <div className="tc-vlog-spec">
+                            <span className="tc-vlog-spec-ico" aria-hidden="true">
+                              <Gauge size={15} strokeWidth={2.3} />
+                            </span>
+                            <div>
+                              <span className="tc-vlog-spec-val">30 fps</span>
+                              <span className="tc-vlog-spec-lbl">Frame Rate</span>
+                            </div>
+                          </div>
+                          <div className="tc-vlog-spec">
+                            <span className="tc-vlog-spec-ico gold" aria-hidden="true">
+                              <Clock size={15} strokeWidth={2.3} />
+                            </span>
+                            <div>
+                              <span className="tc-vlog-spec-val">≥ 1,5 Menit</span>
+                              <span className="tc-vlog-spec-lbl">Min. 90 dtk</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
                     <a
                       href={TAHFIZH_CAMP_VLOG_URL}
                       target="_blank"
