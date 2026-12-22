@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BookOpen, ClipboardCheck, ExternalLink, X } from 'lucide-react';
+import { BookOpen, ClipboardCheck, ExternalLink, Film, X } from 'lucide-react';
 import { SILKY_EASE } from './SmoothMotion';
 
 export const TAHFIZH_CAMP_EVALUASI_URL =
   'https://tahfizh-camp-attaufiq-evaluasi-presensi.ai.studio/';
+
+export const TAHFIZH_CAMP_VLOG_URL =
+  'https://drive.google.com/drive/folders/1i6j5ZFUvdyA3U_NwTS9aWFoTMogScSU6?usp=sharing';
 
 interface TahfizhCampModalProps {
   open: boolean;
@@ -71,41 +74,60 @@ export function TahfizhCampModal({ open, onClose }: TahfizhCampModalProps) {
                 </button>
               </div>
               <h2 id="tc-modal-title" className="tc-modal-title">
-                Pemberitahuan Pengisian Evaluasi
+                Informasi Evaluasi &amp; Bahan Vlog
               </h2>
             </div>
 
             <div className="tc-modal-body">
-              <div className="tc-modal-intro">
-                <span className="tc-modal-icon" aria-hidden="true">
-                  <ClipboardCheck size={22} strokeWidth={2.2} />
-                </span>
-                <div>
-                  <p className="tc-modal-lead">
-                    Sehubungan dengan pelaksanaan kegiatan <strong>Tahfizh Camp Attaufiq</strong>,
-                    mohon kesediaannya untuk mengisi lembar evaluasi dan presensi melalui halaman
-                    khusus yang telah disediakan.
-                  </p>
+              <p className="tc-modal-summary">
+                Sehubungan dengan pelaksanaan kegiatan <strong>Tahfizh Camp Attaufiq</strong>,
+                silakan akses tautan evaluasi presensi serta folder bahan vlog melalui menu di
+                bawah ini.
+              </p>
+
+              <div className="tc-modal-list">
+                <div className="tc-modal-item">
+                  <span className="tc-modal-icon" aria-hidden="true">
+                    <ClipboardCheck size={20} strokeWidth={2.2} />
+                  </span>
+                  <div className="tc-modal-item-content">
+                    <h3>Evaluasi &amp; Presensi</h3>
+                    <p>Isi lembar evaluasi dan presensi kegiatan Tahfizh Camp secara lengkap.</p>
+                    <a
+                      href={TAHFIZH_CAMP_EVALUASI_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tc-modal-cta"
+                    >
+                      <span>Isi Evaluasi Tahfizh Camp</span>
+                      <ExternalLink size={16} strokeWidth={2.3} aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="tc-modal-item tc-modal-item-sky">
+                  <span className="tc-modal-icon tc-modal-icon-sky" aria-hidden="true">
+                    <Film size={20} strokeWidth={2.2} />
+                  </span>
+                  <div className="tc-modal-item-content">
+                    <h3>Bahan Vlog Tahfizh Camp</h3>
+                    <p>Akses folder Google Drive berisi dokumentasi dan bahan pembuatan vlog.</p>
+                    <a
+                      href={TAHFIZH_CAMP_VLOG_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tc-modal-cta tc-modal-cta-navy"
+                    >
+                      <span>Buka Folder Bahan Vlog</span>
+                      <ExternalLink size={16} strokeWidth={2.3} aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
               </div>
 
-              <p className="tc-modal-note">
-                Silakan tekan tombol di bawah ini untuk membuka formulir evaluasi dan presensi
-                Tahfizh Camp secara lengkap.
-              </p>
-
-              <div className="tc-modal-actions">
-                <a
-                  href={TAHFIZH_CAMP_EVALUASI_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tc-modal-cta"
-                >
-                  <span>Isi Evaluasi Tahfizh Camp</span>
-                  <ExternalLink size={17} strokeWidth={2.3} aria-hidden="true" />
-                </a>
+              <div className="tc-modal-footer">
                 <button type="button" className="tc-modal-secondary" onClick={onClose}>
-                  Tutup
+                  Tutup Pemberitahuan
                 </button>
               </div>
             </div>

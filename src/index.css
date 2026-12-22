@@ -7364,7 +7364,10 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
 .tc-modal-card {
   position: relative;
   width: 100%;
-  max-width: 500px;
+  max-width: 540px;
+  max-height: calc(100vh - 2.5rem);
+  display: flex;
+  flex-direction: column;
   background: #FFFFFF;
   border-radius: 24px;
   overflow: hidden;
@@ -7376,7 +7379,8 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
 
 .tc-modal-header {
   position: relative;
-  padding: 1.45rem 1.5rem 1.35rem;
+  flex-shrink: 0;
+  padding: 1.35rem 1.5rem 1.25rem;
   background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 65%, #1734A8 100%);
   color: #FFFFFF;
   border-bottom: 4px solid var(--gold);
@@ -7401,7 +7405,7 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.68rem;
 }
 
 .tc-modal-kicker {
@@ -7446,88 +7450,112 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
   position: relative;
   z-index: 1;
   font-family: var(--disp);
-  font-size: 1.38rem;
+  font-size: 1.32rem;
   font-weight: 800;
   line-height: 1.25;
   color: #FFFFFF;
 }
 
 .tc-modal-body {
-  padding: 1.45rem 1.5rem 1.55rem;
+  padding: 1.3rem 1.5rem 1.4rem;
+  overflow-y: auto;
 }
 
-.tc-modal-intro {
+.tc-modal-summary {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.tc-modal-summary strong {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.tc-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tc-modal-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.9rem;
+  gap: 0.85rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF9E6 100%);
+  border: 1.5px solid rgba(241, 178, 58, 0.35);
+}
+
+.tc-modal-item-sky {
+  background: linear-gradient(180deg, #F6FBFF 0%, #EDF6FF 100%);
+  border-color: rgba(0, 161, 233, 0.28);
 }
 
 .tc-modal-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(253, 208, 0, 0.24) 0%, rgba(0, 161, 233, 0.14) 100%);
-  border: 1px solid rgba(16, 35, 128, 0.12);
-  color: var(--navy);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(253, 208, 0, 0.28);
+  border: 1px solid rgba(241, 178, 58, 0.45);
+  color: var(--navy-dark);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 0.1rem;
 }
 
-.tc-modal-lead {
-  font-size: 0.94rem;
-  line-height: 1.6;
-  color: var(--ink);
-}
-
-.tc-modal-lead strong {
+.tc-modal-icon-sky {
+  background: rgba(0, 161, 233, 0.14);
+  border-color: rgba(0, 161, 233, 0.32);
   color: var(--navy);
+}
+
+.tc-modal-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.tc-modal-item-content h3 {
+  font-family: var(--disp);
+  font-size: 0.98rem;
   font-weight: 800;
+  color: var(--navy);
+  line-height: 1.25;
 }
 
-.tc-modal-note {
-  margin-top: 0.95rem;
-  padding: 0.78rem 0.95rem;
-  border-radius: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  font-size: 0.84rem;
-  line-height: 1.5;
+.tc-modal-item-content p {
+  font-size: 0.82rem;
+  line-height: 1.48;
   color: var(--muted);
-}
-
-.tc-modal-actions {
-  margin-top: 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  flex-wrap: wrap;
+  margin-top: 0.2rem;
+  margin-bottom: 0.72rem;
 }
 
 .tc-modal-cta {
-  flex: 1 1 220px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.82rem 1.2rem;
-  border-radius: 12px;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.72rem 1rem;
+  border-radius: 11px;
   background: linear-gradient(135deg, #FDD000 0%, #F1B23A 100%);
   color: var(--navy-dark);
   font-family: var(--disp);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 10px 24px rgba(241, 178, 58, 0.34);
+  box-shadow: 0 8px 20px rgba(241, 178, 58, 0.3);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
 .tc-modal-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(241, 178, 58, 0.42);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(241, 178, 58, 0.38);
   filter: brightness(1.02);
 }
 
@@ -7535,14 +7563,30 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
   transform: translateY(0);
 }
 
+.tc-modal-cta-navy {
+  background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(16, 35, 128, 0.24);
+}
+
+.tc-modal-cta-navy:hover {
+  box-shadow: 0 12px 24px rgba(16, 35, 128, 0.32);
+}
+
+.tc-modal-footer {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .tc-modal-secondary {
-  padding: 0.82rem 1.15rem;
-  border-radius: 12px;
+  padding: 0.66rem 1.15rem;
+  border-radius: 11px;
   border: 1.5px solid var(--border);
   background: #FFFFFF;
   color: var(--muted);
   font-family: var(--disp);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
@@ -7558,22 +7602,26 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
 
 @media (max-width: 520px) {
   .tc-modal-header {
-    padding: 1.25rem 1.2rem 1.15rem;
+    padding: 1.15rem 1.15rem 1.05rem;
   }
   .tc-modal-title {
-    font-size: 1.2rem;
+    font-size: 1.16rem;
   }
   .tc-modal-body {
-    padding: 1.2rem;
+    padding: 1.1rem 1.15rem 1.2rem;
   }
-  .tc-modal-actions {
+  .tc-modal-item {
     flex-direction: column;
-    align-items: stretch;
+    gap: 0.6rem;
   }
-  .tc-modal-cta,
+  .tc-modal-item-content {
+    width: 100%;
+  }
+  .tc-modal-footer {
+    justify-content: stretch;
+  }
   .tc-modal-secondary {
     width: 100%;
-    flex: 1 1 auto;
   }
 }
 
