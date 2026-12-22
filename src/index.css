@@ -7573,6 +7573,22 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
   box-shadow: 0 12px 24px rgba(16, 35, 128, 0.32);
 }
 
+.tc-modal-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tc-modal-cta-sky {
+  background: linear-gradient(135deg, #0086C9 0%, var(--sky) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(0, 161, 233, 0.28);
+}
+
+.tc-modal-cta-sky:hover {
+  box-shadow: 0 12px 24px rgba(0, 161, 233, 0.36);
+}
+
 .tc-modal-footer {
   margin-top: 1rem;
   display: flex;

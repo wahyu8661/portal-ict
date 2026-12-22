@@ -9,6 +9,7 @@ import {
   Gauge,
   MonitorPlay,
   Smartphone,
+  Upload,
   X,
 } from 'lucide-react';
 import { SILKY_EASE } from './SmoothMotion';
@@ -18,6 +19,9 @@ export const TAHFIZH_CAMP_EVALUASI_URL =
 
 export const TAHFIZH_CAMP_VLOG_URL =
   'https://drive.google.com/drive/folders/1i6j5ZFUvdyA3U_NwTS9aWFoTMogScSU6?usp=sharing';
+
+export const TAHFIZH_CAMP_VLOG_SUBMIT_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSdEBvZ68IlYumieo5MXdJcygp3jdxGJGQ8sdqpx6F2tJKZMpQ/viewform?usp=dialog';
 
 interface TahfizhCampModalProps {
   open: boolean;
@@ -123,7 +127,7 @@ export function TahfizhCampModal({ open, onClose }: TahfizhCampModalProps) {
                     <h3>Bahan Vlog Tahfizh Camp</h3>
                     <p>Akses folder Google Drive berisi dokumentasi dan bahan pembuatan vlog.</p>
 
-                    <div className="tc-vlog-graphic" aria-label="Ketentuan format vlog: tegak portrait 9:16, resolusi 720p, 30 fps, durasi minimal 1,5 menit">
+                    <div className="tc-vlog-graphic" aria-label="Ketentuan format vlog: tegak portrait 9:16, resolusi 720p, 30 fps, durasi minimal 90 detik">
                       <div className="tc-vlog-frame-wrap" aria-hidden="true">
                         <svg
                           viewBox="0 0 88 144"
@@ -199,23 +203,34 @@ export function TahfizhCampModal({ open, onClose }: TahfizhCampModalProps) {
                               <Clock size={15} strokeWidth={2.3} />
                             </span>
                             <div>
-                              <span className="tc-vlog-spec-val">≥ 1,5 Menit</span>
-                              <span className="tc-vlog-spec-lbl">Min. 90 dtk</span>
+                              <span className="tc-vlog-spec-val">≥ 90 Detik</span>
+                              <span className="tc-vlog-spec-lbl">Min. 1,5 mnt</span>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <a
-                      href={TAHFIZH_CAMP_VLOG_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tc-modal-cta tc-modal-cta-navy"
-                    >
-                      <span>Buka Folder Bahan Vlog</span>
-                      <ExternalLink size={16} strokeWidth={2.3} aria-hidden="true" />
-                    </a>
+                    <div className="tc-modal-cta-stack">
+                      <a
+                        href={TAHFIZH_CAMP_VLOG_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tc-modal-cta tc-modal-cta-navy"
+                      >
+                        <span>Buka Folder Bahan Vlog</span>
+                        <ExternalLink size={16} strokeWidth={2.3} aria-hidden="true" />
+                      </a>
+                      <a
+                        href={TAHFIZH_CAMP_VLOG_SUBMIT_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tc-modal-cta tc-modal-cta-sky"
+                      >
+                        <Upload size={16} strokeWidth={2.3} aria-hidden="true" />
+                        <span>Pengumpulan Vlog</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
