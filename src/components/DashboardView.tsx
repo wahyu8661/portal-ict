@@ -6,6 +6,7 @@ import {
   Database,
   ExternalLink,
   FileSpreadsheet,
+  Lightbulb,
   LogOut,
   Pencil,
   Plus,
@@ -16,6 +17,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { NilaiManager } from './NilaiManager';
+import { StudiKasusManager } from './StudiKasusManager';
 import {
   type InfoItem,
   type ItSkillItem,
@@ -53,7 +55,7 @@ interface DashboardViewProps {
   onDataChanged?: () => void;
 }
 
-type DashboardMainTab = 'crud' | 'nilai' | 'migration';
+type DashboardMainTab = 'crud' | 'nilai' | 'studi-kasus' | 'migration';
 
 const TABLE_LABELS: Record<TableName, string> = {
   materi: 'Materi',
@@ -471,6 +473,14 @@ export function DashboardView({
               >
                 <ClipboardCheck size={16} />
                 <span>Pengolahan Nilai</span>
+              </button>
+              <button
+                type="button"
+                className={`dash-main-tab${mainTab === 'studi-kasus' ? ' active' : ''}`}
+                onClick={() => setMainTab('studi-kasus')}
+              >
+                <Lightbulb size={16} />
+                <span>Studi Kasus</span>
               </button>
               <button
                 type="button"
@@ -1496,6 +1506,8 @@ export function DashboardView({
             }}
             onOpenMigration={() => setMainTab('migration')}
           />
+        ) : mainTab === 'studi-kasus' ? (
+          <StudiKasusManager />
         ) : (
           <div className="dash-migration-stack">
             {/* STEP 1: ANALISIS DATABASE SPREADSHEET */}

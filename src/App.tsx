@@ -15,6 +15,7 @@ import {
 } from './components/SmoothMotion';
 import { SubjectSwitch } from './components/SubjectSwitch';
 import { SemesterSwitch } from './components/SemesterSwitch';
+import { StudiKasusModal } from './components/StudiKasusModal';
 import { TeacherPortal } from './components/TeacherPortal';
 import { isDsiMateriLink } from './data/dsiContent';
 import { type KaryaGallerySlug, resolveKaryaGallerySlug } from './data/karyaGalleries';
@@ -194,6 +195,7 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [heroZenMode, setHeroZenMode] = useState(false);
+  const [showStudiKasusModal, setShowStudiKasusModal] = useState(true);
 
   const scrollToSection = useCallback((sectionId: string) => {
     window.setTimeout(() => {
@@ -1892,6 +1894,11 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      <StudiKasusModal
+        open={showStudiKasusModal}
+        onClose={() => setShowStudiKasusModal(false)}
+      />
     </MotionConfig>
   );
 }

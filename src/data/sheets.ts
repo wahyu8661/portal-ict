@@ -70,6 +70,29 @@ export interface InfoItem {
   Link?: string;
 }
 
+export type StudiKasusStatus =
+  | 'Menunggu Review'
+  | 'Dikelompokkan'
+  | 'Sedang Dikerjakan'
+  | 'Selesai';
+
+export const STUDI_KASUS_STATUS_LIST: StudiKasusStatus[] = [
+  'Menunggu Review',
+  'Dikelompokkan',
+  'Sedang Dikerjakan',
+  'Selesai',
+];
+
+export interface StudiKasusGuruItem {
+  id?: number;
+  nama_guru: string;
+  nama_aplikasi: string;
+  deskripsi: string;
+  fitur: string;
+  status?: StudiKasusStatus;
+  created_at?: string;
+}
+
 export interface KetikCepatSheetItem {
   nama?: string;
   kelas?: string;

@@ -7948,4 +7948,525 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
   }
 }
 
+/* ---------- POPUP PENGAJUAN STUDI KASUS GURU (SEMESTER 2) ---------- */
+.sk-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 430;
+  background: rgba(11, 26, 99, 0.64);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.15rem;
+}
+
+.sk-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  max-height: calc(100vh - 2.3rem);
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1.5px solid rgba(253, 208, 0, 0.45);
+  box-shadow: 0 28px 70px rgba(11, 26, 99, 0.36);
+}
+
+.sk-modal-header {
+  position: relative;
+  flex-shrink: 0;
+  padding: 1.35rem 1.5rem 1.15rem;
+  background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 65%, #1734A8 100%);
+  color: #FFFFFF;
+  border-bottom: 4px solid var(--gold);
+  overflow: hidden;
+}
+
+.sk-modal-header-glow {
+  position: absolute;
+  top: -64px;
+  right: -54px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 208, 0, 0.28) 0%, rgba(253, 208, 0, 0) 70%);
+  pointer-events: none;
+}
+
+.sk-modal-header-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.sk-modal-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(253, 208, 0, 0.14);
+  border: 1px solid rgba(253, 208, 0, 0.35);
+  border-radius: 999px;
+  padding: 0.26rem 0.7rem;
+}
+
+.sk-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.sk-modal-close:hover {
+  background: var(--gold);
+  color: var(--navy-dark);
+  border-color: var(--gold);
+  transform: scale(1.04);
+}
+
+.sk-modal-title {
+  position: relative;
+  z-index: 1;
+  font-family: var(--disp);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #FFFFFF;
+}
+
+.sk-modal-tabs {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.sk-modal-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.85rem;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--disp);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.sk-modal-tab.active {
+  background: var(--gold);
+  color: var(--navy-dark);
+}
+
+.sk-modal-body {
+  padding: 1.3rem 1.5rem 1.45rem;
+  overflow-y: auto;
+}
+
+.sk-lead {
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+
+.sk-lead strong {
+  color: var(--navy);
+}
+
+.sk-section-label {
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0369A1;
+  margin: 0.95rem 0 0.55rem;
+}
+
+.sk-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.sk-ref-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border-radius: 13px;
+  background: #F6F9FF;
+  border: 1.5px solid rgba(16, 35, 128, 0.12);
+}
+
+.sk-ref-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(0, 161, 233, 0.14);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sk-ref-card strong {
+  display: block;
+  font-family: var(--disp);
+  font-size: 0.81rem;
+  font-weight: 800;
+  color: var(--navy-dark);
+  line-height: 1.25;
+}
+
+.sk-ref-card span {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--muted);
+  margin-top: 0.18rem;
+}
+
+.sk-notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  background: #FFFDF5;
+  border: 1.5px solid rgba(241, 178, 58, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+}
+
+.sk-notes-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.sk-note-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.08rem;
+}
+
+.sk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sk-field label {
+  display: block;
+  font-family: var(--disp);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--navy-dark);
+  margin-bottom: 0.32rem;
+}
+
+.sk-req {
+  color: #E11D48;
+}
+
+.sk-field input,
+.sk-field textarea {
+  width: 100%;
+  padding: 0.68rem 0.85rem;
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: #FFFFFF;
+  resize: vertical;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sk-field input:focus,
+.sk-field textarea:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(16, 35, 128, 0.12);
+}
+
+.sk-error-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.72rem 0.88rem;
+  border-radius: 11px;
+  background: #FEF2F2;
+  border: 1.5px solid #FECACA;
+  color: #991B1B;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.sk-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+  flex-wrap: wrap;
+}
+
+.sk-actions-center {
+  justify-content: center;
+}
+
+.sk-cta-primary {
+  flex: 1 1 210px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.2rem;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #FDD000 0%, #F1B23A 100%);
+  color: var(--navy-dark);
+  font-family: var(--disp);
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(241, 178, 58, 0.32);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.sk-cta-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 13px 26px rgba(241, 178, 58, 0.4);
+}
+
+.sk-cta-primary:disabled {
+  opacity: 0.68;
+  cursor: wait;
+}
+
+.sk-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.78rem 1.1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  color: var(--muted);
+  font-family: var(--disp);
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.sk-cta-secondary:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+  background: var(--bg);
+}
+
+.sk-success-wrap {
+  text-align: center;
+  padding: 1rem 0.5rem 0.4rem;
+}
+
+.sk-success-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  background: #DCFCE7;
+  color: #15803D;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sk-success-wrap h3 {
+  font-family: var(--disp);
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: var(--navy-dark);
+}
+
+.sk-success-wrap p {
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--muted);
+  max-width: 440px;
+  margin: 0.55rem auto 0;
+}
+
+/* ---------- PANEL ADMIN STUDI KASUS GURU ---------- */
+.skm-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.skm-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.skm-card {
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 4px 14px rgba(16, 35, 128, 0.04);
+}
+
+.skm-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.skm-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.32rem;
+}
+
+.skm-date {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.skm-card-top h3 {
+  font-family: var(--disp);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--navy-dark);
+}
+
+.skm-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.skm-card-actions select {
+  padding: 0.44rem 0.65rem;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  font-family: var(--disp);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  background: #FFFFFF;
+}
+
+.skm-card-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.skm-detail-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0369A1;
+  margin-bottom: 0.25rem;
+}
+
+.skm-card-body p {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre-line;
+}
+
+@media (max-width: 640px) {
+  .sk-modal-header {
+    padding: 1.15rem 1.15rem 1rem;
+  }
+  .sk-modal-title {
+    font-size: 1.14rem;
+  }
+  .sk-modal-body {
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+  .sk-ref-grid {
+    grid-template-columns: 1fr;
+  }
+  .sk-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .sk-cta-primary,
+  .sk-cta-secondary {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+  .skm-card-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 

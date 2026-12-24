@@ -11,6 +11,8 @@ import {
   normalizeKelas,
   normalizeSemester,
   SHEET_URLS,
+  type StudiKasusGuruItem,
+  type StudiKasusStatus,
   type TugasItem,
 } from './sheets';
 
@@ -51,6 +53,44 @@ export interface PortalLoadResult {
   info: InfoItem[];
   sources: Record<CoreTableName, DataSourceMode>;
 }
+
+export const SUPABASE_STUDI_KASUS_SQL = `-- ============================================================================
+-- Tabel Pengajuan Studi Kasus Web & Aplikasi (Guru - Semester 2)
+-- Jalankan skrip ini di Supabase Dashboard > SQL Editor > New Query
+-- ============================================================================
+
+create table if not exists public.studi_kasus_guru (
+  id bigserial primary key,
+  nama_guru text not null check (char_length(trim(nama_guru)) > 0),
+  nama_aplikasi text not null check (char_length(trim(nama_aplikasi)) > 0),
+  deskripsi text not null check (char_length(trim(deskripsi)) > 0),
+  fitur text not null check (char_length(trim(fitur)) > 0),
+  status text not null default 'Menunggu Review',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_studi_kasus_created on public.studi_kasus_guru (created_at desc);
+
+alter table public.studi_kasus_guru enable row level security;
+drop policy if exists "public_insert_studi_kasus" on public.studi_kasus_guru;
+drop policy if exists "guru_read_studi_kasus" on public.studi_kasus_guru;
+drop policy if exists "guru_update_studi_kasus" on public.studi_kasus_guru;
+drop policy if exists "guru_delete_studi_kasus" on public.studi_kasus_guru;
+
+-- Guru/pengunjung bisa mengirim pengajuan tanpa login admin
+create policy "public_insert_studi_kasus" on public.studi_kasus_guru
+  for insert with check (true);
+
+-- Hanya admin/guru yang login di Dashboard yang dapat melihat, mengubah status, & menghapus
+create policy "guru_read_studi_kasus" on public.studi_kasus_guru
+  for select to authenticated using (true);
+create policy "guru_update_studi_kasus" on public.studi_kasus_guru
+  for update to authenticated using (true) with check (true);
+create policy "guru_delete_studi_kasus" on public.studi_kasus_guru
+  for delete to authenticated using (true);
+
+notify pgrst, 'reload schema';
+`;
 
 export const SUPABASE_SEMESTER_MIGRATION_SQL = `-- ============================================================================
 -- Migrasi Kolom Semester (Semester 1 / Semester 2)
@@ -281,6 +321,29 @@ drop policy if exists "guru_delete_kc" on public.ketik_cepat_scores;
 create policy "portal_read_kc" on public.ketik_cepat_scores for select using (true);
 create policy "portal_insert_kc" on public.ketik_cepat_scores for insert with check (true);
 create policy "guru_delete_kc" on public.ketik_cepat_scores for delete to authenticated using (true);
+
+-- Tabel pengajuan studi kasus Web & Aplikasi dari guru (Semester 2)
+create table if not exists public.studi_kasus_guru (
+  id bigserial primary key,
+  nama_guru text not null check (char_length(trim(nama_guru)) > 0),
+  nama_aplikasi text not null check (char_length(trim(nama_aplikasi)) > 0),
+  deskripsi text not null check (char_length(trim(deskripsi)) > 0),
+  fitur text not null check (char_length(trim(fitur)) > 0),
+  status text not null default 'Menunggu Review',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_studi_kasus_created on public.studi_kasus_guru (created_at desc);
+
+alter table public.studi_kasus_guru enable row level security;
+drop policy if exists "public_insert_studi_kasus" on public.studi_kasus_guru;
+drop policy if exists "guru_read_studi_kasus" on public.studi_kasus_guru;
+drop policy if exists "guru_update_studi_kasus" on public.studi_kasus_guru;
+drop policy if exists "guru_delete_studi_kasus" on public.studi_kasus_guru;
+create policy "public_insert_studi_kasus" on public.studi_kasus_guru for insert with check (true);
+create policy "guru_read_studi_kasus" on public.studi_kasus_guru for select to authenticated using (true);
+create policy "guru_update_studi_kasus" on public.studi_kasus_guru for update to authenticated using (true) with check (true);
+create policy "guru_delete_studi_kasus" on public.studi_kasus_guru for delete to authenticated using (true);
 
 -- Refresh schema cache PostgREST agar API langsung mengenali tabel baru
 notify pgrst, 'reload schema';
@@ -959,3 +1022,96 @@ export async function deleteSupabaseRow(
   const { error } = await supabase.from(table).delete().eq('id', id);
   return { error: error?.message };
 }
+
+// ---------- Pengajuan Studi Kasus Guru (Semester 2) ----------
+
+function isMissingTableError(message?: string): boolean {
+  const lower = (message || '').toLowerCase();
+  return (
+    lower.includes('does not exist') ||
+    lower.includes('could not find the table') ||
+    lower.includes('schema cache') ||
+    lower.includes('pgrst205')
+  );
+}
+
+export async function submitStudiKasusGuru(
+  input: Pick<StudiKasusGuruItem, 'nama_guru' | 'nama_aplikasi' | 'deskripsi' | 'fitur'>
+): Promise<{ ok: boolean; error?: string; tableMissing?: boolean }> {
+  const nama_guru = input.nama_guru.trim().slice(0, 120);
+  const nama_aplikasi = input.nama_aplikasi.trim().slice(0, 160);
+  const deskripsi = input.deskripsi.trim().slice(0, 2000);
+  const fitur = input.fitur.trim().slice(0, 2000);
+
+  if (!nama_guru || !nama_aplikasi || !deskripsi || !fitur) {
+    return { ok: false, error: 'Mohon lengkapi seluruh kolom yang wajib diisi.' };
+  }
+
+  const { error } = await supabase.from('studi_kasus_guru').insert({
+    nama_guru,
+    nama_aplikasi,
+    deskripsi,
+    fitur,
+    status: 'Menunggu Review',
+  });
+
+  if (error) {
+    const missing = isMissingTableError(error.message);
+    return {
+      ok: false,
+      tableMissing: missing,
+      error: missing
+        ? 'Tabel pengajuan di Supabase belum diaktifkan. Mohon hubungi admin ICT untuk menjalankan SQL tabel studi_kasus_guru di Supabase SQL Editor.'
+        : `Gagal menyimpan pengajuan: ${error.message}`,
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function fetchStudiKasusGuru(): Promise<{
+  exists: boolean;
+  rows: StudiKasusGuruItem[];
+  error?: string;
+}> {
+  const { data, error } = await supabase
+    .from('studi_kasus_guru')
+    .select('id, nama_guru, nama_aplikasi, deskripsi, fitur, status, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    if (isMissingTableError(error.message)) {
+      return { exists: false, rows: [], error: error.message };
+    }
+    return { exists: true, rows: [], error: error.message };
+  }
+
+  const rows: StudiKasusGuruItem[] = (data || []).map((r) => ({
+    id: Number(r.id),
+    nama_guru: String(r.nama_guru ?? ''),
+    nama_aplikasi: String(r.nama_aplikasi ?? ''),
+    deskripsi: String(r.deskripsi ?? ''),
+    fitur: String(r.fitur ?? ''),
+    status: (String(r.status || 'Menunggu Review') as StudiKasusStatus),
+    created_at: r.created_at ? String(r.created_at) : undefined,
+  }));
+
+  return { exists: true, rows };
+}
+
+export async function updateStudiKasusStatus(
+  id: number,
+  status: StudiKasusStatus
+): Promise<{ error?: string }> {
+  const { error } = await supabase
+    .from('studi_kasus_guru')
+    .update({ status })
+    .eq('id', id);
+  return { error: error?.message };
+}
+
+export async function deleteStudiKasusGuru(id: number): Promise<{ error?: string }> {
+  const { error } = await supabase.from('studi_kasus_guru').delete().eq('id', id);
+  return { error: error?.message };
+}
+
