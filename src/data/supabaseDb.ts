@@ -1023,6 +1023,27 @@ export async function deleteSupabaseRow(
   return { error: error?.message };
 }
 
+export async function bulkInsertNilaiRows(
+  items: NilaiItem[]
+): Promise<{ inserted: number; error?: string }> {
+  if (items.length === 0) return { inserted: 0 };
+
+  const payloads = items.map((item) => mapNilaiToDb(item, true));
+  const chunkSize = 50;
+  let inserted = 0;
+
+  for (let i = 0; i < payloads.length; i += chunkSize) {
+    const chunk = payloads.slice(i, i + chunkSize);
+    const { error } = await supabase.from('nilai').insert(chunk);
+    if (error) {
+      return { inserted, error: error.message };
+    }
+    inserted += chunk.length;
+  }
+
+  return { inserted };
+}
+
 // ---------- Pengajuan Studi Kasus Guru (Semester 2) ----------
 
 function isMissingTableError(message?: string): boolean {

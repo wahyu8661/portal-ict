@@ -34,6 +34,12 @@ export function normalizeKomponenKey(raw?: string): string {
     .replace(/\s+/g, ' ');
 }
 
+export const ROSTER_PLACEHOLDER_KOMPONEN = 'Daftar Siswa';
+
+export function isRosterPlaceholder(komponen?: string): boolean {
+  return normalizeKomponenKey(komponen) === normalizeKomponenKey(ROSTER_PLACEHOLDER_KOMPONEN);
+}
+
 export function parseSkor(raw?: string | number): number {
   const num = typeof raw === 'number' ? raw : parseInt(String(raw || '0'), 10);
   if (!Number.isFinite(num)) return 0;
@@ -104,12 +110,15 @@ export function computeStudentActivity(
     }
   });
 
+  // Exclude roster registration placeholders from score totals & averages
+  const gradedRows = studentRows.filter((row) => !isRosterPlaceholder(row.Komponen));
+
   // When filtering by a specific semester, compute totals across rows matching that semester's tasks
   // or keep all rows when semesterFilter === 'Semua'.
   const rowsForTotal =
     semesterFilter === 'Semua'
-      ? studentRows
-      : studentRows.filter((row) => {
+      ? gradedRows
+      : gradedRows.filter((row) => {
           const k = normalizeKomponenKey(row.Komponen);
           const matchesRelevant = relevantTugas.some(
             (t) => normalizeKomponenKey(t.Judul) === k

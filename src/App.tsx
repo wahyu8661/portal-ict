@@ -19,7 +19,7 @@ import { StudiKasusModal } from './components/StudiKasusModal';
 import { TeacherPortal } from './components/TeacherPortal';
 import { isDsiMateriLink } from './data/dsiContent';
 import { type KaryaGallerySlug, resolveKaryaGallerySlug } from './data/karyaGalleries';
-import { computeStudentActivity, parseSkor } from './data/nilaiHelpers';
+import { computeStudentActivity, isRosterPlaceholder, parseSkor } from './data/nilaiHelpers';
 import {
   DEFAULT_INFO,
   DEFAULT_IT_SKILLS,
@@ -1624,7 +1624,17 @@ export default function App() {
                           </tr>
                         </thead>
                         <tbody>
-                          {nilaiRows.map((n, idx) => {
+                          {nilaiRows.filter((n) => !isRosterPlaceholder(n.Komponen)).length === 0 ? (
+                            <tr>
+                              <td colSpan={2} className="nilai-no-grades-cell">
+                                Belum ada nilai komponen yang masuk. Cek daftar aktivitas &amp;
+                                tugas di bawah ini.
+                              </td>
+                            </tr>
+                          ) : (
+                            nilaiRows
+                              .filter((n) => !isRosterPlaceholder(n.Komponen))
+                              .map((n, idx) => {
                             const skor = parseSkor(n.Skor);
                             const clamped = Math.max(0, Math.min(100, skor));
                             return (
@@ -1669,7 +1679,8 @@ export default function App() {
                                 </td>
                               </motion.tr>
                             );
-                          })}
+                            })
+                          )}
                         </tbody>
                       </table>
 

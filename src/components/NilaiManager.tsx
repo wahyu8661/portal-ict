@@ -9,9 +9,11 @@ import {
   Save,
   Search,
   Trash2,
+  Upload,
   Users,
   X,
 } from 'lucide-react';
+import { NilaiBulkUpload } from './NilaiBulkUpload';
 import {
   KELAS_LIST,
   normalizeKelas,
@@ -24,6 +26,7 @@ import {
 import {
   buildStudentKey,
   buildStudentSummaries,
+  isRosterPlaceholder,
   normalizeKomponenKey,
   parseSkor,
   type StudentGradeSummary,
@@ -74,6 +77,7 @@ export function NilaiManager({
   const [draftScores, setDraftScores] = useState<Record<string, string>>({});
   const [savingBatch, setSavingBatch] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [showBulkUpload, setShowBulkUpload] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -261,7 +265,9 @@ export function NilaiManager({
   const selectedStudentManualRows = useMemo(() => {
     if (!selectedStudent) return [];
     const taskKeys = new Set(selectedStudentTugas.map((t) => normalizeKomponenKey(t.Judul)));
-    return selectedStudent.rows.filter((r) => !taskKeys.has(normalizeKomponenKey(r.Komponen)));
+    return selectedStudent.rows.filter(
+      (r) => !taskKeys.has(normalizeKomponenKey(r.Komponen)) && !isRosterPlaceholder(r.Komponen)
+    );
   }, [selectedStudent, selectedStudentTugas]);
 
   const openStudentPanel = (student: StudentGradeSummary) => {
@@ -427,6 +433,34 @@ export function NilaiManager({
           </div>
         </div>
       </div>
+
+      {/* Prominent Bulk Upload Action Bar */}
+      <div className="nm-top-action-bar">
+        <div className="nm-top-action-copy">
+          <strong>Punya daftar nama &amp; kelas di Excel / Google Sheets?</strong>
+          <span>Masukkan seluruh siswa sekaligus lewat upload CSV atau copy-paste langsung.</span>
+        </div>
+        <button
+          type="button"
+          className={`nm-upload-toggle-btn${showBulkUpload ? ' active' : ''}`}
+          onClick={() => setShowBulkUpload((prev) => !prev)}
+        >
+          <Upload size={16} />
+          <span>{showBulkUpload ? 'Tutup Panel Upload' : 'Upload Massal Siswa & Nilai'}</span>
+        </button>
+      </div>
+
+      {showBulkUpload ? (
+        <NilaiBulkUpload
+          existingRows={nilaiRows}
+          onClose={() => setShowBulkUpload(false)}
+          onSuccess={async (msg) => {
+            setFeedback({ type: 'ok', msg });
+            await loadAll();
+            onDataChanged?.();
+          }}
+        />
+      ) : null}
 
       <div className="nm-main-grid">
         {/* Form Tambah / Update Nilai Cepat */}
@@ -867,7 +901,9 @@ export function NilaiManager({
                           <div className="nm-score-cell">
                             <span className="nm-total-num">{s.totalSkor}</span>
                             <span className="dash-cell-sub">
-                              Rata-rata <strong>{s.rataRata}</strong> ({s.rows.length} komponen)
+                              Rata-rata <strong>{s.rataRata}</strong> (
+                              {s.rows.filter((r) => !isRosterPlaceholder(r.Komponen)).length}{' '}
+                              komponen)
                             </span>
                           </div>
                         </td>
