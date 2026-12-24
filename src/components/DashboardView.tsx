@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  ClipboardCheck,
   Copy,
   Database,
   ExternalLink,
@@ -14,6 +15,7 @@ import {
   UploadCloud,
   AlertTriangle,
 } from 'lucide-react';
+import { NilaiManager } from './NilaiManager';
 import {
   type InfoItem,
   type ItSkillItem,
@@ -51,7 +53,7 @@ interface DashboardViewProps {
   onDataChanged?: () => void;
 }
 
-type DashboardMainTab = 'crud' | 'migration';
+type DashboardMainTab = 'crud' | 'nilai' | 'migration';
 
 const TABLE_LABELS: Record<TableName, string> = {
   materi: 'Materi',
@@ -461,6 +463,14 @@ export function DashboardView({
               >
                 <Database size={16} />
                 <span>Input &amp; Kelola Data</span>
+              </button>
+              <button
+                type="button"
+                className={`dash-main-tab${mainTab === 'nilai' ? ' active' : ''}`}
+                onClick={() => setMainTab('nilai')}
+              >
+                <ClipboardCheck size={16} />
+                <span>Pengolahan Nilai</span>
               </button>
               <button
                 type="button"
@@ -1474,6 +1484,18 @@ export function DashboardView({
               </div>
             </div>
           </>
+        ) : mainTab === 'nilai' ? (
+          <NilaiManager
+            nilaiTableExists={Boolean(tableStatuses.find((s) => s.table === 'nilai')?.exists)}
+            onDataChanged={() => {
+              void refreshTableStatuses();
+              if (activeTable === 'nilai') {
+                void loadActiveTableRows('nilai');
+              }
+              onDataChanged?.();
+            }}
+            onOpenMigration={() => setMainTab('migration')}
+          />
         ) : (
           <div className="dash-migration-stack">
             {/* STEP 1: ANALISIS DATABASE SPREADSHEET */}

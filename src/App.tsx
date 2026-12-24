@@ -15,10 +15,10 @@ import {
 } from './components/SmoothMotion';
 import { SubjectSwitch } from './components/SubjectSwitch';
 import { SemesterSwitch } from './components/SemesterSwitch';
-import { TahfizhCampModal } from './components/TahfizhCampModal';
 import { TeacherPortal } from './components/TeacherPortal';
 import { isDsiMateriLink } from './data/dsiContent';
 import { type KaryaGallerySlug, resolveKaryaGallerySlug } from './data/karyaGalleries';
+import { computeStudentActivity, parseSkor } from './data/nilaiHelpers';
 import {
   DEFAULT_INFO,
   DEFAULT_IT_SKILLS,
@@ -36,6 +36,7 @@ import {
   type MateriItem,
   type NilaiItem,
   normalizeSemester,
+  SEMESTER_LIST,
   type Semester,
   STATUS_LABEL,
   statusKey,
@@ -187,12 +188,12 @@ export default function App() {
   const [nisnInput, setNisnInput] = useState('');
   const [mapelSelect, setMapelSelect] = useState<Mapel>('Informatika');
   const [nilaiQuery, setNilaiQuery] = useState<{ nisn: string; mapel: Mapel } | null>(null);
+  const [nilaiSemesterFilter, setNilaiSemesterFilter] = useState<'Semua' | Semester>('Semua');
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [heroZenMode, setHeroZenMode] = useState(false);
-  const [showTahfizhModal, setShowTahfizhModal] = useState(true);
 
   const scrollToSection = useCallback((sectionId: string) => {
     window.setTimeout(() => {
@@ -390,16 +391,27 @@ export default function App() {
 
   const nilaiRows = useMemo(() => {
     if (!nilaiQuery) return null;
+    const targetNisn = nilaiQuery.nisn.trim().toLowerCase();
     return nilaiAll.filter(
-      (n) => n.NISN === nilaiQuery.nisn && n.Mapel === nilaiQuery.mapel
+      (n) =>
+        (n.NISN || '').trim().toLowerCase() === targetNisn &&
+        (n.Mapel || '').trim().toLowerCase() === nilaiQuery.mapel.toLowerCase()
     );
   }, [nilaiAll, nilaiQuery]);
 
-  const nilaiAverage = useMemo(() => {
-    if (!nilaiRows || !nilaiRows.length) return 0;
-    const sum = nilaiRows.reduce((acc, row) => acc + (parseInt(row.Skor || '', 10) || 0), 0);
-    return Math.round(sum / nilaiRows.length);
-  }, [nilaiRows]);
+  const nilaiActivity = useMemo(() => {
+    if (!nilaiRows || !nilaiRows.length) return null;
+    return computeStudentActivity(
+      nilaiRows,
+      tugasAll,
+      nilaiRows[0].Kelas || '',
+      nilaiQuery?.mapel || 'Informatika',
+      nilaiSemesterFilter
+    );
+  }, [nilaiRows, tugasAll, nilaiQuery, nilaiSemesterFilter]);
+
+  const nilaiAverage = nilaiActivity?.rataRata ?? 0;
+  const nilaiTotal = nilaiActivity?.totalSkor ?? 0;
 
   function handleCekNilai(e?: FormEvent) {
     if (e) e.preventDefault();
@@ -1524,17 +1536,84 @@ export default function App() {
                           <div className="nilai-student-meta">
                             {nilaiRows[0].Kelas} · NISN {nilaiQuery?.nisn} · {nilaiQuery?.mapel}
                           </div>
+                          <div className="nilai-sem-filter" role="tablist" aria-label="Filter semester nilai">
+                            {(['Semua', ...SEMESTER_LIST] as const).map((sem) => (
+                              <button
+                                key={sem}
+                                type="button"
+                                role="tab"
+                                aria-selected={nilaiSemesterFilter === sem}
+                                className={`nilai-sem-btn${nilaiSemesterFilter === sem ? ' active' : ''}`}
+                                onClick={() => setNilaiSemesterFilter(sem)}
+                              >
+                                {sem}
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                        <motion.div
-                          className="nilai-avg-box"
-                          initial={{ opacity: 0, scale: 0.88 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.38, delay: 0.12, ease: SILKY_EASE }}
-                        >
-                          <div className="nilai-avg-num">{nilaiAverage}</div>
-                          <div className="nilai-avg-label">Rata-rata</div>
-                        </motion.div>
+                        <div className="nilai-stat-boxes">
+                          <motion.div
+                            className="nilai-total-box"
+                            initial={{ opacity: 0, scale: 0.88 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.36, delay: 0.08, ease: SILKY_EASE }}
+                          >
+                            <div className="nilai-avg-num">{nilaiTotal}</div>
+                            <div className="nilai-avg-label">Total Skor</div>
+                          </motion.div>
+                          <motion.div
+                            className="nilai-avg-box"
+                            initial={{ opacity: 0, scale: 0.88 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.38, delay: 0.14, ease: SILKY_EASE }}
+                          >
+                            <div className="nilai-avg-num">{nilaiAverage}</div>
+                            <div className="nilai-avg-label">Rata-rata</div>
+                          </motion.div>
+                        </div>
                       </div>
+
+                      {nilaiActivity && nilaiActivity.totalTasks > 0 ? (
+                        <div className="nilai-progress-banner">
+                          <div className="nilai-progress-top">
+                            <span>
+                              Progres Aktivitas &amp; Tugas:{' '}
+                              <strong>
+                                {nilaiActivity.completedTasks.length} dari{' '}
+                                {nilaiActivity.totalTasks} selesai
+                              </strong>
+                            </span>
+                            <span
+                              className={
+                                nilaiActivity.unfinishedTasks.length > 0
+                                  ? 'nilai-prog-badge warn'
+                                  : 'nilai-prog-badge ok'
+                              }
+                            >
+                              {nilaiActivity.unfinishedTasks.length > 0
+                                ? `${nilaiActivity.unfinishedTasks.length} belum dikerjakan`
+                                : 'Semua selesai'}
+                            </span>
+                          </div>
+                          <div className="nilai-progress-bar" aria-hidden="true">
+                            <motion.div
+                              className={`nilai-progress-fill${
+                                nilaiActivity.unfinishedTasks.length === 0 ? ' complete' : ''
+                              }`}
+                              initial={{ width: 0 }}
+                              animate={{
+                                width: `${Math.round(
+                                  (nilaiActivity.completedTasks.length /
+                                    nilaiActivity.totalTasks) *
+                                    100
+                                )}%`,
+                              }}
+                              transition={{ duration: 0.65, ease: SILKY_EASE }}
+                            />
+                          </div>
+                        </div>
+                      ) : null}
+
                       <table>
                         <thead>
                           <tr>
@@ -1544,7 +1623,7 @@ export default function App() {
                         </thead>
                         <tbody>
                           {nilaiRows.map((n, idx) => {
-                            const skor = parseInt(n.Skor || '', 10) || 0;
+                            const skor = parseSkor(n.Skor);
                             const clamped = Math.max(0, Math.min(100, skor));
                             return (
                               <motion.tr
@@ -1557,7 +1636,12 @@ export default function App() {
                                   ease: SILKY_EASE,
                                 }}
                               >
-                                <td>{n.Komponen}</td>
+                                <td>
+                                  <div>{n.Komponen}</div>
+                                  {skor === 0 ? (
+                                    <span className="nilai-zero-tag">Belum dikerjakan</span>
+                                  ) : null}
+                                </td>
                                 <td className="nilai-score-col">
                                   <div className="nilai-score-wrap">
                                     <span className="nilai-score-num">{skor}</span>
@@ -1586,6 +1670,72 @@ export default function App() {
                           })}
                         </tbody>
                       </table>
+
+                      {nilaiActivity && nilaiActivity.totalTasks > 0 ? (
+                        <div className="nilai-missing-section">
+                          <h3 className="nilai-missing-title">
+                            {nilaiActivity.unfinishedTasks.length > 0
+                              ? `Aktivitas / Tugas Belum Dikerjakan (${nilaiActivity.unfinishedTasks.length})`
+                              : 'Semua Aktivitas & Tugas Sudah Selesai'}
+                          </h3>
+                          {nilaiActivity.unfinishedTasks.length === 0 ? (
+                            <div className="nilai-all-done-card">
+                              <span aria-hidden="true">✅</span>
+                              <div>
+                                Hebat! Seluruh tugas &amp; kuis {nilaiQuery?.mapel}{' '}
+                                {nilaiRows[0].Kelas}
+                                {nilaiSemesterFilter !== 'Semua' ? ` (${nilaiSemesterFilter})` : ''}{' '}
+                                sudah memiliki nilai.
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="nilai-missing-list">
+                              {nilaiActivity.unfinishedTasks.map((item, idx) => (
+                                <div
+                                  key={item.tugas.id || `${item.tugas.Judul}-${idx}`}
+                                  className="nilai-missing-card"
+                                >
+                                  <div className="nilai-missing-info">
+                                    <div className="nilai-missing-meta">
+                                      <span className="nilai-missing-kind">
+                                        {item.tugas.Jenis || 'Tugas'}
+                                      </span>
+                                      <span>{normalizeSemester(item.tugas.Semester)}</span>
+                                      {item.tugas['Info Waktu'] ? (
+                                        <span>· {item.tugas['Info Waktu']}</span>
+                                      ) : null}
+                                    </div>
+                                    <div className="nilai-missing-name">{item.tugas.Judul}</div>
+                                    <div className="nilai-missing-reason">
+                                      {item.reason === 'zero'
+                                        ? 'Tercatat skor 0 — segera kerjakan / hubungi guru'
+                                        : 'Belum ada nilai tercatat'}
+                                    </div>
+                                  </div>
+                                  {item.tugas.Link ? (
+                                    <a
+                                      href={item.tugas.Link}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="nilai-missing-btn"
+                                    >
+                                      Kerjakan →
+                                    </a>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="nilai-missing-btn ghost"
+                                      onClick={() => navigateTo('tugas')}
+                                    >
+                                      Lihat Tugas
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ) : null}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -1742,11 +1892,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      <TahfizhCampModal
-        open={showTahfizhModal}
-        onClose={() => setShowTahfizhModal(false)}
-      />
     </MotionConfig>
   );
 }
