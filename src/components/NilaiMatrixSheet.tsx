@@ -30,6 +30,7 @@ import {
 } from '../data/sheets';
 import {
   buildStudentKey,
+  buildStudentSummaries,
   isRosterPlaceholder,
   normalizeKomponenKey,
   parseSkor,
@@ -155,10 +156,88 @@ function saveCustomColumns(storageKey: string, cols: CustomColumnDef[]) {
   }
 }
 
-/** Normalize voice query by removing wake phrase "cari ..." / punctuation */
-function parseVoiceCommand(
-  rawTranscript: string
-): { action: 'search'; query: string } | { action: 'reset' } | null {
+const ID_NUMBER_WORDS: Record<string, number> = {
+  nol: 0,
+  kosong: 0,
+  satu: 1,
+  se: 1,
+  dua: 2,
+  tiga: 3,
+  empat: 4,
+  lima: 5,
+  enam: 6,
+  tujuh: 7,
+  delapan: 8,
+  lapan: 8,
+  sembilan: 9,
+  sepuluh: 10,
+  sebelas: 11,
+  seratus: 100,
+};
+
+/** Replace spoken Indonesian numbers (0–100) in a phrase with digits */
+function normalizeIndonesianNumbers(text: string): string {
+  let out = ` ${text.toLowerCase()} `;
+
+  // Handle "seratus"
+  out = out.replace(/\bseratus\b/g, '100');
+
+  // Handle "X puluh Y" -> XY (e.g. "sembilan puluh lima" -> "95")
+  out = out.replace(
+    /\b(dua|tiga|empat|lima|enam|tujuh|delapan|lapan|sembilan)\s+puluh\s+(satu|dua|tiga|empat|lima|enam|tujuh|delapan|lapan|sembilan)\b/g,
+    (_, tens: string, ones: string) => {
+      const val = ID_NUMBER_WORDS[tens] * 10 + ID_NUMBER_WORDS[ones];
+      return String(val);
+    }
+  );
+
+  // Handle "X puluh" -> X0 (e.g. "sembilan puluh" -> "90")
+  out = out.replace(
+    /\b(dua|tiga|empat|lima|enam|tujuh|delapan|lapan|sembilan)\s+puluh\b/g,
+    (_, tens: string) => String(ID_NUMBER_WORDS[tens] * 10)
+  );
+
+  // Handle "X belas" -> 1X
+  out = out.replace(
+    /\b(dua|tiga|empat|lima|enam|tujuh|delapan|lapan|sembilan)\s+belas\b/g,
+    (_, ones: string) => String(10 + ID_NUMBER_WORDS[ones])
+  );
+
+  // Handle standalone number words
+  out = out.replace(
+    /\b(sebelas|sepuluh|nol|kosong|satu|dua|tiga|empat|lima|enam|tujuh|delapan|lapan|sembilan)\b/g,
+    (word: string) => String(ID_NUMBER_WORDS[word] ?? word)
+  );
+
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+function compactKey(raw: string): string {
+  return normalizeIndonesianNumbers(raw)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+type VoiceCommand =
+  | { action: 'reset' }
+  | { action: 'save' }
+  | { action: 'search'; query: string }
+  | { action: 'grade'; studentQuery: string; colQuery: string; score: number };
+
+const ACTIVITY_KEYWORDS_RE =
+  /\b(aktivitas|aktifitas|activity|tugas|kuis|quiz|latihan|proyek|project|praktik|praktek|uts|uas|pts|pas|uh|ulangan|nilai|skor|bab|tp|materi|keaktifan|absen|kehadiran)\b/i;
+
+/**
+ * Parse Indonesian voice commands such as:
+ * - "cari albi" -> search student
+ * - "cari albi aktivitas 5 90" -> enter score 90 for Albi in aktivitas5
+ * - "cari albi aktivitas lima sembilan puluh" -> enter score 90 for Albi in aktivitas5
+ * - "albi tugas 1 85" -> enter score 85 for Albi in Tugas 1
+ * - "nilai albi aktivitas 2 95" -> enter score 95 for Albi in aktivitas2
+ * - "simpan" / "simpan semua" -> save dirty cells
+ * - "reset" / "semua siswa" -> clear search filter
+ */
+function parseVoiceCommand(rawTranscript: string): VoiceCommand | null {
   const cleaned = rawTranscript
     .toLowerCase()
     .replace(/[.,!?;"'()]/g, ' ')
@@ -177,17 +256,136 @@ function parseVoiceCommand(
     return { action: 'reset' };
   }
 
-  // Match last occurrence of wake word "cari ..." / "carikan ..." / "nyari ..."
-  const match = cleaned.match(/(?:^|\s)(?:cari(?:kan)?|nyari|temukan)\s+(.+)$/i);
-  if (!match) return null;
+  if (
+    cleaned === 'simpan' ||
+    cleaned.includes('simpan semua') ||
+    cleaned.includes('simpan nilai') ||
+    cleaned.includes('simpan perubahan')
+  ) {
+    return { action: 'save' };
+  }
 
-  const target = match[1]
-    .replace(/\b(nama|siswa|murid|anak|ya|dong|tolong)\b/gi, ' ')
+  // Convert spoken Indonesian numbers so "lima sembilan puluh" -> "5 90"
+  const normalized = normalizeIndonesianNumbers(cleaned);
+
+  // Strip optional leading wake phrase ("cari albi aktivitas 5 90" -> "albi aktivitas 5 90")
+  const wakeMatch = normalized.match(/(?:^|\s)(?:cari(?:kan)?|nyari|temukan|isi(?:kan)?|nilai|skor|beri|kasih|input|ubah|ganti)\s+(.+)$/i);
+  const body = (wakeMatch ? wakeMatch[1] : normalized)
+    .replace(/\b(nama|siswa|murid|anak|ya|dong|tolong|menjadi|jadi|ke|dengan)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  if (target.length < 2) return null;
-  return { action: 'search', query: target };
+  if (!body) return null;
+
+  // Check if utterance ends with a score (0..100), optionally preceded by "nilai"/"skor"
+  const gradeMatch = body.match(/^(.+?)\s+(?:(?:nilai|skor|poin)\s+)?(\d{1,3})$/i);
+  if (gradeMatch) {
+    const score = Number(gradeMatch[2]);
+    const head = gradeMatch[1].trim();
+    if (Number.isFinite(score) && score >= 0 && score <= 100 && head.length >= 2) {
+      // Split head into [studentQuery] and [colQuery]
+      const actIdxMatch = head.match(ACTIVITY_KEYWORDS_RE);
+      if (actIdxMatch && actIdxMatch.index !== undefined && actIdxMatch.index > 0) {
+        const studentQuery = head.slice(0, actIdxMatch.index).trim();
+        const colQuery = head.slice(actIdxMatch.index).trim();
+        if (studentQuery.length >= 2 && colQuery.length >= 1) {
+          return { action: 'grade', studentQuery, colQuery, score };
+        }
+      }
+
+      // Fallback split: if teacher didn't use a standard keyword (e.g. "albi flowchart 90")
+      const tokens = head.split(' ').filter(Boolean);
+      if (tokens.length >= 2) {
+        return {
+          action: 'grade',
+          studentQuery: tokens.slice(0, -1).join(' '),
+          colQuery: tokens[tokens.length - 1],
+          score,
+        };
+      }
+    }
+  }
+
+  // Otherwise only trigger plain search when a wake word was spoken
+  if (!wakeMatch) return null;
+  if (body.length < 2) return null;
+  return { action: 'search', query: body };
+}
+
+function findBestStudent(
+  list: StudentGradeSummary[],
+  query: string
+): StudentGradeSummary | null {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+
+  // 1. Exact full name or NISN match
+  const exact = list.find(
+    (s) => s.nama.toLowerCase() === q || s.nisn.toLowerCase() === q
+  );
+  if (exact) return exact;
+
+  // 2. Exact word match in name (e.g. "albi" matches "Albi Pratama" before "Kalbina")
+  const words = q.split(/\s+/).filter(Boolean);
+  const wordMatch = list.find((s) => {
+    const nameWords = s.nama.toLowerCase().split(/\s+/);
+    return words.every((w) => nameWords.includes(w));
+  });
+  if (wordMatch) return wordMatch;
+
+  // 3. Substring match on full name or NISN
+  const sub = list.find(
+    (s) => s.nama.toLowerCase().includes(q) || s.nisn.toLowerCase().includes(q)
+  );
+  if (sub) return sub;
+
+  // 4. Prefix match on any word in student name
+  return (
+    list.find((s) => {
+      const nameWords = s.nama.toLowerCase().split(/\s+/);
+      return words.every((w) => nameWords.some((nw) => nw.startsWith(w)));
+    }) || null
+  );
+}
+
+function findBestColumn(cols: MatrixColumn[], query: string): MatrixColumn | null {
+  const qCompact = compactKey(query);
+  if (!qCompact) return null;
+
+  // 1. Exact compact match on label or full komponen ("aktivitas 5" === "aktivitas5")
+  const exact = cols.find(
+    (c) => compactKey(c.label) === qCompact || compactKey(c.komponen) === qCompact
+  );
+  if (exact) return exact;
+
+  // 2. Exact trailing-number match with similar prefix (e.g. "aktifitas 5" -> "aktivitas5")
+  const qNum = query.match(/(\d+)\s*$/)?.[1];
+  if (qNum) {
+    const numMatches = cols.filter((c) => {
+      const cLabel = c.label.trim().toLowerCase();
+      return cLabel.endsWith(qNum) || new RegExp(`\\b${qNum}\\b`).test(cLabel);
+    });
+    if (numMatches.length === 1) return numMatches[0];
+    if (numMatches.length > 1) {
+      const best = numMatches.find(
+        (c) =>
+          compactKey(c.label).includes(qCompact.replace(/\d+$/, '')) ||
+          qCompact.includes(compactKey(c.label).replace(/\d+$/, ''))
+      );
+      if (best) return best;
+    }
+  }
+
+  // 3. Substring compact match
+  const sub = cols.find(
+    (c) =>
+      compactKey(c.label).includes(qCompact) ||
+      qCompact.includes(compactKey(c.label)) ||
+      compactKey(c.komponen).includes(qCompact)
+  );
+  if (sub) return sub;
+
+  return null;
 }
 
 export function NilaiMatrixSheet({
@@ -225,6 +423,7 @@ export function NilaiMatrixSheet({
   const [lastHeard, setLastHeard] = useState<string>('');
   const [voiceFeedback, setVoiceFeedback] = useState<string>('');
   const [highlightedStudentKey, setHighlightedStudentKey] = useState<string | null>(null);
+  const [highlightedCellKey, setHighlightedCellKey] = useState<string | null>(null);
 
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
   const micActiveRef = useRef(false);
@@ -234,7 +433,24 @@ export function NilaiMatrixSheet({
   const rowRefs = useRef<Map<string, HTMLTableRowElement>>(new Map());
   const highlightTimerRef = useRef<number | null>(null);
   const studentsRef = useRef(students);
+  const allRosterRef = useRef<StudentGradeSummary[]>([]);
   const columnsRef = useRef<MatrixColumn[]>([]);
+  const handleSaveAllRef = useRef<() => Promise<void>>(async () => {});
+
+  // Keep full unfiltered roster (respecting active Mapel/Kelas filters) so voice commands
+  // like "cari budi aktivitas 5 90" work even while another student is currently filtered
+  const allRosterStudents = useMemo(() => {
+    const all = buildStudentSummaries(nilaiRows, tugasRows, filterSemester);
+    return all.filter((s) => {
+      if (filterMapel !== 'Semua' && s.mapel !== filterMapel) return false;
+      if (filterKelas !== 'Semua' && s.kelas !== filterKelas) return false;
+      return true;
+    });
+  }, [nilaiRows, tugasRows, filterSemester, filterMapel, filterKelas]);
+
+  useEffect(() => {
+    allRosterRef.current = allRosterStudents;
+  }, [allRosterStudents]);
 
   useEffect(() => {
     studentsRef.current = students;
@@ -295,8 +511,9 @@ export function NilaiMatrixSheet({
       }
     });
 
-    // 2. Pull any existing graded components from public.nilai for the visible students
-    const visibleKeys = new Set(students.map((s) => s.key));
+    // 2. Pull any existing graded components from public.nilai for the active roster
+    // (not just the current search filter) so class columns never vanish while searching a student
+    const visibleKeys = new Set(allRosterStudents.map((s) => s.key));
     nilaiRows.forEach((r) => {
       if (isRosterPlaceholder(r.Komponen)) return;
       const sKey = buildStudentKey(r.NISN || '', r.Mapel || 'Informatika');
@@ -359,7 +576,7 @@ export function NilaiMatrixSheet({
     const result: MatrixColumn[] = [];
     orderedGroups.forEach((list) => result.push(...list));
     return result;
-  }, [tugasRows, nilaiRows, students, customCols, filterMapel, filterKelas, filterSemester]);
+  }, [tugasRows, nilaiRows, allRosterStudents, customCols, filterMapel, filterKelas, filterSemester]);
 
   useEffect(() => {
     columnsRef.current = columns;
@@ -478,7 +695,9 @@ export function NilaiMatrixSheet({
     const toUpdate: { id: number; item: NilaiItem }[] = [];
 
     dirtyEntries.forEach(({ studentKey, colKey, rawVal }) => {
-      const student = students.find((s) => s.key === studentKey);
+      const student =
+        allRosterStudents.find((s) => s.key === studentKey) ||
+        students.find((s) => s.key === studentKey);
       const col = columns.find((c) => c.key === colKey);
       if (!student || !col) return;
 
@@ -528,20 +747,24 @@ export function NilaiMatrixSheet({
     await onSaved(`${savedCount} nilai aktivitas berhasil disimpan ke Supabase.`);
   };
 
+  useEffect(() => {
+    handleSaveAllRef.current = handleSaveAll;
+  });
+
   // Focus & highlight first matched student row after voice search
   const focusMatchedStudent = useCallback((query: string) => {
-    const q = query.trim().toLowerCase();
-    const matched = studentsRef.current.find(
-      (s) => s.nama.toLowerCase().includes(q) || s.nisn.toLowerCase().includes(q)
-    );
+    const pool = allRosterRef.current.length > 0 ? allRosterRef.current : studentsRef.current;
+    const matched = findBestStudent(pool, query);
     if (!matched) {
       setVoiceFeedback(`Tidak ditemukan siswa "${query}".`);
       setHighlightedStudentKey(null);
+      setHighlightedCellKey(null);
       return;
     }
 
     setVoiceFeedback(`Ditemukan: ${matched.nama} (${matched.kelas})`);
     setHighlightedStudentKey(matched.key);
+    setHighlightedCellKey(null);
 
     if (highlightTimerRef.current) {
       window.clearTimeout(highlightTimerRef.current);
@@ -563,8 +786,58 @@ export function NilaiMatrixSheet({
           inp.select();
         }
       }
-    }, 120);
+    }, 150);
   }, []);
+
+  // Apply grade directly via voice command ("cari albi aktivitas 5 90")
+  const applyVoiceGrade = useCallback(
+    (studentQuery: string, colQuery: string, score: number) => {
+      const pool = allRosterRef.current.length > 0 ? allRosterRef.current : studentsRef.current;
+      const matchedStudent = findBestStudent(pool, studentQuery);
+      if (!matchedStudent) {
+        setVoiceFeedback(`Siswa "${studentQuery}" tidak ditemukan.`);
+        return;
+      }
+
+      const matchedCol = findBestColumn(columnsRef.current, colQuery);
+      if (!matchedCol) {
+        onSearchQueryChange(matchedStudent.nama);
+        setHighlightedStudentKey(matchedStudent.key);
+        setVoiceFeedback(
+          `Ditemukan ${matchedStudent.nama}, tapi kolom "${colQuery}" belum ada di tabel.`
+        );
+        return;
+      }
+
+      const cellKey = `${matchedStudent.key}::${matchedCol.key}`;
+      setDrafts((prev) => ({ ...prev, [cellKey]: String(score) }));
+      onSearchQueryChange(matchedStudent.nama);
+      setHighlightedStudentKey(matchedStudent.key);
+      setHighlightedCellKey(cellKey);
+      setVoiceFeedback(
+        `✓ ${matchedStudent.nama} → ${matchedCol.label} = ${score} (ucapkan "simpan" atau klik Simpan)`
+      );
+
+      if (highlightTimerRef.current) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setHighlightedStudentKey(null);
+        setHighlightedCellKey(null);
+      }, 4500);
+
+      window.setTimeout(() => {
+        const rowEl = rowRefs.current.get(matchedStudent.key);
+        rowEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const inp = inputRefs.current.get(cellKey);
+        if (inp) {
+          inp.focus({ preventScroll: true });
+          inp.select();
+        }
+      }, 150);
+    },
+    [onSearchQueryChange]
+  );
 
   const stopListening = useCallback(() => {
     micActiveRef.current = false;
@@ -597,7 +870,7 @@ export function NilaiMatrixSheet({
     setMicError(null);
     micActiveRef.current = true;
     setMicActive(true);
-    setVoiceFeedback('Siap — ucapkan "cari [nama siswa]" atau "reset"');
+    setVoiceFeedback('Siap — contoh: "cari albi aktivitas 5 90", "cari albi", "simpan", "reset"');
 
     const launch = () => {
       if (!micActiveRef.current) return;
@@ -620,13 +893,28 @@ export function NilaiMatrixSheet({
           const display = (latestFinal || latestInterim).trim();
           if (display) setLastHeard(display);
 
-          // Process final transcript (or confident interim wake command)
+          // For grade entry ("... 90") wait for FINAL transcript so "9" isn't entered mid-word!
           const candidate = (latestFinal || latestInterim).trim();
           const cmd = parseVoiceCommand(candidate);
           if (!cmd) return;
 
+          if (cmd.action === 'grade' && !latestFinal) {
+            return;
+          }
+          if (cmd.action === 'save' && !latestFinal) {
+            return;
+          }
+
           const now = Date.now();
-          const cmdKey = cmd.action === 'reset' ? '__RESET__' : cmd.query;
+          const cmdKey =
+            cmd.action === 'reset'
+              ? '__RESET__'
+              : cmd.action === 'save'
+                ? '__SAVE__'
+                : cmd.action === 'grade'
+                  ? `G:${cmd.studentQuery}:${cmd.colQuery}:${cmd.score}`
+                  : `S:${cmd.query}`;
+
           // Throttle duplicate triggers of the same phrase within 1.8s
           if (lastCommandRef.current.text === cmdKey && now - lastCommandRef.current.at < 1800) {
             return;
@@ -641,7 +929,13 @@ export function NilaiMatrixSheet({
           if (cmd.action === 'reset') {
             onSearchQueryChange('');
             setHighlightedStudentKey(null);
+            setHighlightedCellKey(null);
             setVoiceFeedback('Pencarian direset — menampilkan semua siswa.');
+          } else if (cmd.action === 'save') {
+            setVoiceFeedback('Menyimpan seluruh perubahan nilai ke Supabase...');
+            void handleSaveAllRef.current();
+          } else if (cmd.action === 'grade') {
+            applyVoiceGrade(cmd.studentQuery, cmd.colQuery, cmd.score);
           } else {
             onSearchQueryChange(cmd.query);
             focusMatchedStudent(cmd.query);
@@ -722,7 +1016,7 @@ export function NilaiMatrixSheet({
             title={
               micActive
                 ? 'Matikan asisten suara'
-                : 'Aktifkan mikrofon always-on — ucapkan "cari [nama siswa]"'
+                : 'Aktifkan mikrofon always-on — contoh: "cari albi aktivitas 5 90"'
             }
           >
             {micActive ? <Mic size={16} /> : <MicOff size={16} />}
@@ -752,7 +1046,15 @@ export function NilaiMatrixSheet({
             <>
               <span className="nmx-voice-pulse" aria-hidden="true" />
               <div className="nmx-voice-text">
-                <strong>{voiceFeedback || 'Mendengarkan... ucapkan "cari [nama siswa]"'}</strong>
+                <strong>
+                  {voiceFeedback ||
+                    'Mendengarkan... contoh: "cari albi aktivitas 5 90"'}
+                </strong>
+                <span className="nmx-voice-examples">
+                  Perintah: <code>&ldquo;cari albi&rdquo;</code> ·{' '}
+                  <code>&ldquo;cari albi aktivitas 5 90&rdquo;</code> ·{' '}
+                  <code>&ldquo;simpan&rdquo;</code> · <code>&ldquo;reset&rdquo;</code>
+                </span>
                 {lastHeard ? (
                   <span className="nmx-voice-heard">Terdengar: &ldquo;{lastHeard}&rdquo;</span>
                 ) : null}
@@ -771,8 +1073,8 @@ export function NilaiMatrixSheet({
         </div>
       ) : !speechSupported ? (
         <div className="nmx-voice-hint">
-          Tips: Buka Dashboard di Chrome atau Edge untuk memakai tombol Asisten Suara (&ldquo;cari
-          nama siswa&rdquo;).
+          Tips: Buka Dashboard di Chrome atau Edge untuk memakai Asisten Suara (&ldquo;cari albi
+          aktivitas 5 90&rdquo;).
         </div>
       ) : null}
 
@@ -1007,12 +1309,14 @@ export function NilaiMatrixSheet({
                         (!existing || parseSkor(drafts[cellKey]) !== parseSkor(existing.Skor));
                       const isZero = displayVal.trim() !== '' && parseSkor(displayVal) === 0;
 
+                      const isVoiceFlash = highlightedCellKey === cellKey;
+
                       return (
                         <td
                           key={col.key}
                           className={`nmx-input-cell${isDirty ? ' dirty' : ''}${
                             isZero ? ' zero' : ''
-                          }`}
+                          }${isVoiceFlash ? ' voice-flash' : ''}`}
                         >
                           <input
                             ref={(el) => {

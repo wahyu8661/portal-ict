@@ -9195,6 +9195,33 @@ a.materi-card:hover .card-access-btn.access-indigo .card-access-arrow {
   color: #C2410C;
 }
 
+.nmx-voice-examples {
+  font-size: 0.72rem;
+  color: #9F1239;
+  opacity: 0.92;
+  margin-top: 0.1rem;
+}
+
+.nmx-voice-examples code {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+  border: 1px solid #FECDD3;
+}
+
+.nmx-input-cell.voice-flash {
+  background: #DCFCE7 !important;
+  box-shadow: inset 0 0 0 2px #16A34A;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nmx-input-cell.voice-flash input {
+  color: #166534 !important;
+}
+
 .nmx-sum-cell {
   text-align: center;
   font-family: var(--mono);
