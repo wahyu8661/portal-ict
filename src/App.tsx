@@ -1649,7 +1649,7 @@ export default function App() {
                                 }}
                               >
                                 <td>
-                                  <div>{n.Komponen}</div>
+                                  <div>{(n.Komponen || '').replace(/\s*\|\s*/g, ' · ')}</div>
                                   {skor === 0 ? (
                                     <span className="nilai-zero-tag">Belum dikerjakan</span>
                                   ) : null}

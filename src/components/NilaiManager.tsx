@@ -4,16 +4,19 @@ import {
   Award,
   CheckCircle2,
   ClipboardList,
+  LayoutGrid,
   Plus,
   RefreshCw,
   Save,
   Search,
+  Table2,
   Trash2,
   Upload,
   Users,
   X,
 } from 'lucide-react';
 import { NilaiBulkUpload } from './NilaiBulkUpload';
+import { NilaiMatrixSheet } from './NilaiMatrixSheet';
 import {
   KELAS_LIST,
   normalizeKelas,
@@ -78,6 +81,7 @@ export function NilaiManager({
   const [savingBatch, setSavingBatch] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [showBulkUpload, setShowBulkUpload] = useState(false);
+  const [viewMode, setViewMode] = useState<'matrix' | 'detail'>('matrix');
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -434,12 +438,31 @@ export function NilaiManager({
         </div>
       </div>
 
-      {/* Prominent Bulk Upload Action Bar */}
+      {/* Prominent Bulk Upload + View Mode Action Bar */}
       <div className="nm-top-action-bar">
-        <div className="nm-top-action-copy">
-          <strong>Punya daftar nama &amp; kelas di Excel / Google Sheets?</strong>
-          <span>Masukkan seluruh siswa sekaligus lewat upload CSV atau copy-paste langsung.</span>
+        <div className="nmx-view-switch" role="tablist" aria-label="Mode tampilan pengolahan nilai">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'matrix'}
+            className={`nmx-view-btn${viewMode === 'matrix' ? ' active' : ''}`}
+            onClick={() => setViewMode('matrix')}
+          >
+            <Table2 size={15} />
+            <span>Matriks TP / Aktivitas</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'detail'}
+            className={`nmx-view-btn${viewMode === 'detail' ? ' active' : ''}`}
+            onClick={() => setViewMode('detail')}
+          >
+            <LayoutGrid size={15} />
+            <span>Input Satuan &amp; Rekap</span>
+          </button>
         </div>
+
         <button
           type="button"
           className={`nm-upload-toggle-btn${showBulkUpload ? ' active' : ''}`}
@@ -462,6 +485,28 @@ export function NilaiManager({
         />
       ) : null}
 
+      {viewMode === 'matrix' ? (
+        <NilaiMatrixSheet
+          nilaiRows={nilaiRows}
+          tugasRows={tugasRows}
+          students={filteredStudents}
+          filterMapel={filterMapel}
+          filterKelas={filterKelas}
+          filterSemester={filterSemester}
+          searchQuery={searchQuery}
+          onFilterMapelChange={setFilterMapel}
+          onFilterKelasChange={setFilterKelas}
+          onFilterSemesterChange={setFilterSemester}
+          onSearchQueryChange={setSearchQuery}
+          onReload={loadAll}
+          onSaved={async (msg) => {
+            setFeedback({ type: 'ok', msg });
+            await loadAll();
+            onDataChanged?.();
+          }}
+          onError={(msg) => setFeedback({ type: 'err', msg })}
+        />
+      ) : (
       <div className="nm-main-grid">
         {/* Form Tambah / Update Nilai Cepat */}
         <section className="dash-card nm-form-card">
@@ -964,6 +1009,7 @@ export function NilaiManager({
           )}
         </section>
       </div>
+      )}
     </div>
   );
 }
